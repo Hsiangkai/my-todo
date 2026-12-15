@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Todo{% endblock %}</title>
+  <link rel="manifest" href="{{ url_for('todo.manifest') }}" crossorigin="use-credentials">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('todo.static_file', name='icon.svg') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('todo.static_file', name='icon-180.png') }}">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Todo">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#f6f6f3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#161715" media="(prefers-color-scheme: dark)">
+  <link rel="stylesheet" href="{{ url_for('todo.static_file', name='style.css') }}?v={{ static_v }}">
+  <script defer src="{{ url_for('todo.static_file', name='app.js') }}?v={{ static_v }}"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('todo.index') }}">Todo</a>
+    <nav>
+      <a href="{{ url_for('todo.index') }}">Tasks</a>
+      <a href="{{ url_for('todo.history_page') }}">History</a>
+      <a href="{{ url_for('todo.reports_page') }}">Reports</a>
+      <a href="{{ url_for('todo.stats') }}">Stats</a>
+    </nav>
+  </header>
+
+  {% if timer %}
+  <div class="timer-bar">
+    <span class="dot"></span>
+    <a href="{{ url_for('todo.task_detail', task_id=timer.task_id) }}">{{ timer.task_title }}</a>
+    <span class="elapsed" data-elapsed="{{ timer.duration_s }}">{{ fmt_duration(timer.duration_s) }}</span>
+    <form method="post" action="{{ url_for('todo.stop') }}">
+      <input type="hidden" name="next" value="{{ current_path }}">
+      <button class="btn small">Stop</button>
+    </form>
+  </div>
+  {% endif %}
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

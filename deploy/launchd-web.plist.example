@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- macOS: keep `todo web` running. Copy to ~/Library/LaunchAgents/com.example.my-todo-web.plist,
+     replace /path/to/my-todo and the label, then:
+       launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.example.my-todo-web.plist
+     Settings (allowed email, API token file) come from ~/.config/my-todo/config.env. -->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.example.my-todo-web</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/path/to/my-todo/.venv/bin/todo</string>
+        <string>web</string>
+        <string>--host</string>
+        <string>127.0.0.1</string>
+        <string>--port</string>
+        <string>8000</string>
+    </array>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>KeepAlive</key>
+    <true/>
+    <key>StandardOutPath</key>
+    <string>/tmp/my-todo-web.log</string>
+    <key>StandardErrorPath</key>
+    <string>/tmp/my-todo-web.log</string>
+</dict>
+</plist>

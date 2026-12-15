@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Reports - Todo{% endblock %}
+{% block content %}
+<div class="period-nav">
+  <h1 style="text-align:left">Monthly reports</h1>
+  <a class="btn small" href="{{ url_for('todo.report_current') }}">This month so far</a>
+</div>
+
+{% if missing %}
+<form method="post" action="{{ url_for('todo.report_generate') }}" class="card gen-form">
+  <label>Generate a report for
+    <select name="month">{% for p in missing %}<option value="{{ p }}">{{ p }}</option>{% endfor %}</select>
+  </label>
+  <button class="btn primary">Generate</button>
+</form>
+{% endif %}
+
+{% for r in reports %}
+{% set delta = r.done - r.prev_done %}
+<a class="card report-card" href="{{ url_for('todo.report_page', period=r.period) }}">
+  <div class="rc-head">
+    <h2>{{ r.label }}</h2>
+    <span class="rc-delta {{ 'up' if delta > 0 else ('down' if delta < 0) }}">{{ '+' if delta > 0 }}{{ delta if delta else '±0' }}</span>
+  </div>
+  <div class="rc-stats">
+    <span><strong>{{ r.done }}</strong> done</span>
+    <span><strong>{{ fmt_duration(r.tracked_s) }}</strong> tracked</span>
+    <span><strong>{{ r.active_days }}</strong> active days</span>
+  </div>
+  {% set top = r.by_day | max %}
+  <div class="rc-spark" aria-hidden="true">{% for n in r.by_day %}<span style="height: {{ (100 * n / top) | round(1) if top else 0 }}%"></span>{% endfor %}</div>
+</a>
+{% else %}
+<p class="empty">No reports yet. Reports are generated automatically on the 1st of each month, or pick a month above.</p>
+{% endfor %}
+{% endblock %}

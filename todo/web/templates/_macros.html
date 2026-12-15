@@ -1,0 +1,83 @@
+{% macro action(endpoint, label, task_id=None, cls='', confirm=None) -%}
+<form method="post" class="inline"
+      action="{{ url_for(endpoint, task_id=task_id) if task_id is not none else url_for(endpoint) }}"
+      {% if confirm %}data-confirm="{{ confirm }}"{% endif %}>
+  <input type="hidden" name="next" value="{{ current_path }}">
+  <button class="btn small {{ cls }}">{{ label }}</button>
+</form>
+{%- endmacro %}
+
+{% macro task_row(t, pmap, children=None, show_project=False, depth=0) -%}
+{% set due, overdue = due_info(t) %}
+<li class="task p{{ t.priority }}{% if t.status == 'done' %} done{% endif %}{% if overdue %} is-overdue{% endif %}">
+  <div class="row">
+    <form method="post" class="inline check"
+          action="{{ url_for('todo.undone' if t.status == 'done' else 'todo.done', task_id=t.id) }}">
+      <input type="hidden" name="next" value="{{ current_path }}">
+      <button class="checkbox" title="{{ 'Mark pending' if t.status == 'done' else 'Mark done' }}"
+              aria-label="{{ 'Mark pending' if t.status == 'done' else 'Mark done' }}">{% if t.status == 'done' %}&#10003;{% endif %}</button>
+    </form>
+    <div class="body">
+      <a class="title" href="{{ url_for('todo.task_detail', task_id=t.id) }}">{{ t.title }}</a>
+      {% if t.url %}<a class="ext" href="{{ t.url }}" target="_blank" rel="noopener noreferrer" title="{{ t.url }}">{{ url_host(t.url) }} &#8599;</a>{% endif %}
+      <div class="meta">
+        <span class="id">#{{ t.id }}</span>
+        {% set prog = progress(t.id) %}{% if prog %}<span class="progress{{ ' complete' if prog[0] == prog[1] }}">{{ prog[0] }}/{{ prog[1] }} done</span>{% endif %}
+        {% if t.focused %}<span class="tag focus">focus</span>{% endif %}
+        {% if t.task_type %}<span class="tag kind">{{ t.task_type }}</span>{% endif %}
+        {% if t.est_minutes %}<span class="mins">{{ t.est_minutes }} min</span>{% endif %}
+        {% if t.recur_pattern %}<span class="tag">{{ t.recur_pattern }}</span>{% endif %}
+        {% if due %}<span class="due">due {{ due }}</span>{% endif %}
+        {% if overdue %}<span class="tag overdue">overdue</span>{% endif %}
+        {% if parent_titles and t.parent_id in parent_titles %}<span class="parent">in {{ parent_titles[t.parent_id] }}</span>{% endif %}
+        {% if show_project and t.project_id %}<span class="proj">{{ pmap.get(t.project_id, '') }}</span>{% endif %}
+      </div>
+    </div>
+    <div class="actions">
+      {{ priority_quick(t) }}
+      {% if t.status == 'pending' %}
+        {{ action('todo.focus', 'Unfocus' if t.focused else 'Focus', t.id, 'ghost') }}
+        {{ action('todo.start', 'Start', t.id, 'ghost') }}
+      {% endif %}
+    </div>
+  </div>
+  {% if children and depth < 6 %}
+    {% set kids = children(t.id) %}
+    {% if kids %}
+    <ul class="tasks sub">
+      {% for k in kids %}{{ task_row(k, pmap, children, False, depth + 1) }}{% endfor %}
+    </ul>
+    {% endif %}
+  {% endif %}
+</li>
+{%- endmacro %}
+
+{% macro project_select(projects, selected=None, name='project_id') -%}
+<select name="{{ name }}">
+  <option value="">(no project)</option>
+  {% for p in projects %}
+  <option value="{{ p.id }}" {% if p.id == selected %}selected{% endif %}>{{ p.name }}</option>
+  {% endfor %}
+</select>
+{%- endmacro %}
+
+{% macro priority_select(selected=2) -%}
+<select name="priority">
+  <option value="1" {% if selected == 1 %}selected{% endif %}>High</option>
+  <option value="2" {% if selected == 2 %}selected{% endif %}>Normal</option>
+  <option value="3" {% if selected == 3 %}selected{% endif %}>Low</option>
+</select>
+{%- endmacro %}
+
+
+{% macro priority_quick(t) -%}
+<form method="post" class="inline prio" action="{{ url_for('todo.priority', task_id=t.id) }}">
+  <input type="hidden" name="next" value="{{ current_path }}">
+  <select name="priority" class="prio-select p{{ t.priority }}" data-autosubmit aria-label="Priority">
+    <option value="1" {% if t.priority == 1 %}selected{% endif %}>high</option>
+    <option value="2" {% if t.priority == 2 %}selected{% endif %}>normal</option>
+    <option value="3" {% if t.priority == 3 %}selected{% endif %}>low</option>
+  </select>
+  <noscript><button class="btn small">Set</button></noscript>
+</form>
+{%- endmacro %}

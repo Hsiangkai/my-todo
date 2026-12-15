@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}Stats - Todo{% endblock %}
+{% block content %}
+{% from "_charts.html" import columns, hbars, meter %}
+{% set c, st, p, q, b, tm = a.completed, a.streak, a.patterns, a.quality, a.backlog, a.time %}
+{% macro trend(now, before) %}{% set d = now - before %}<span class="{{ 'up' if d > 0 else ('down' if d < 0) }}">{{ '+' if d > 0 }}{{ d if d else '±0' }}</span>{% endmacro %}
+<section class="tiles">
+  <div class="tile"><span class="n">{{ c.today }}</span><span class="l">done today</span></div>
+  <div class="tile"><span class="n">{{ c.week }}</span><span class="l">this week ({{ trend(c.week, c.last_week) }})</span></div>
+  <div class="tile"><span class="n">{{ st.current }}</span><span class="l">day streak (best {{ st.longest }})</span></div>
+  <div class="tile"><span class="n">{{ fmt_duration(tm.week) }}</span><span class="l">tracked this week</span></div>
+</section>
+
+<section class="card">
+  <h2>Activity <span class="count">last 26 weeks</span></h2>
+  <div class="heatmap" role="img" aria-label="Completions per day, last 26 weeks">
+    {% for week in weeks %}<div class="hm-col">{% for d, n, lvl, future in week %}<span class="hm-cell{% if future %} future{% elif lvl %} l{{ lvl }}{% endif %}" title="{{ d.strftime('%a %-d %b') }}: {{ n }} done"></span>{% endfor %}</div>{% endfor %}
+  </div>
+  <div class="hm-legend">less <span class="hm-cell"></span><span class="hm-cell l1"></span><span class="hm-cell l2"></span><span class="hm-cell l3"></span><span class="hm-cell l4"></span> more</div>
+</section>
+
+<section class="card">
+  <h2>Completed per week <span class="count">last 12 weeks</span></h2>
+  {{ columns(charts.weekly, charts.weekly_max, label_every=2) }}
+</section>
+
+<div class="chart-grid">
+  <section class="card">
+    <h2>By weekday <span class="count">all time</span></h2>
+    {{ columns(charts.weekday, charts.weekday_max) }}
+  </section>
+  <section class="card">
+    <h2>By hour <span class="count">all time</span></h2>
+    {{ columns(charts.hourly, charts.hourly_max, label_every=6, show_values=False) }}
+  </section>
+</div>
+
+<div class="chart-grid">
+  {% if charts.by_project %}
+  <section class="card">
+    <h2>Completions by project</h2>
+    {{ hbars(charts.by_project) }}
+  </section>
+  {% endif %}
+  {% if charts.time_by_project %}
+  <section class="card">
+    <h2>Time by project</h2>
+    {{ hbars(charts.time_by_project) }}
+  </section>
+  {% endif %}
+  {% if charts.by_type %}
+  <section class="card">
+    <h2>By type <span class="count">done</span></h2>
+    {{ hbars(charts.by_type) }}
+  </section>
+  {% endif %}
+</div>
+
+<section class="card">
+  <h2>Achievements</h2>
+  <dl class="kv">
+    <dt>Completed</dt><dd>month {{ c.month }} ({{ trend(c.month, c.last_month) }} vs last) · year {{ c.year }} · all time {{ c.all_time }}</dd>
+    <dt>Daily average</dt><dd>{{ '%.1f'|format(c.avg_per_day_7) }} (7 days) · {{ '%.1f'|format(c.avg_per_day_30) }} (30 days) · {{ p.active_days_30 }}/30 active days</dd>
+    <dt>Longest streak</dt><dd>{{ st.longest }} days{% if st.longest_end %}, ended {{ st.longest_end.strftime('%-d %b %Y') }}{% endif %}</dd>
+    {% if p.best_day %}<dt>Best day</dt><dd>{{ p.best_day[1] }} done on {{ p.best_day[0].strftime('%a %-d %b %Y') }}</dd>{% endif %}
+    {% if p.best_weekday %}<dt>Most productive</dt><dd>{{ p.best_weekday[0] }}s · around {{ '%02d'|format(p.peak_hour) }}:00</dd>{% endif %}
+  </dl>
+</section>
+
+<section class="card">
+  <h2>Quality</h2>
+  <div class="meters">
+    {{ meter("Completion rate", q.completion_rate, "of one-off tasks done") }}
+    {{ meter("On time", (q.on_time / q.with_due) if q.with_due else none, q.on_time ~ " of " ~ q.with_due ~ " with a due date") }}
+    {{ meter("Active days", p.active_days_30 / 30, p.active_days_30 ~ " of the last 30 days") }}
+  </div>
+  <dl class="kv">
+    <dt>Created → done</dt><dd>{{ '%.1f days'|format(q.median_lead_days) if q.median_lead_days is not none else '-' }} (median)</dd>
+    <dt>Last 30 days</dt><dd>{{ q.created_30 }} created · {{ q.completed_30 }} completed · {{ q.high_priority_done_30 }} high-priority done</dd>
+  </dl>
+</section>
+
+<section class="card">
+  <h2>Backlog</h2>
+  <dl class="kv">
+    <dt>Open</dt><dd>{{ b.pending }} pending · <span class="{{ 'down' if b.overdue }}">{{ b.overdue }} overdue</span></dd>
+    {% if b.oldest %}<dt>Oldest open</dt><dd>{{ b.oldest[0] }} ({{ b.oldest[1] }} days)</dd>{% endif %}
+  </dl>
+</section>
+
+<section class="card">
+  <h2>Time</h2>
+  <dl class="kv">
+    <dt>Tracked</dt><dd>today {{ fmt_duration(tm.today) }} · month {{ fmt_duration(tm.month) }} · {{ fmt_duration(tm.avg_per_day_30|round|int) }}/day (30 days)</dd>
+    {% if tm.sessions %}<dt>Sessions</dt><dd>{{ tm.sessions }} · average {{ fmt_duration(tm.avg_session) }} · longest {{ fmt_duration(tm.longest_session[1]) }} ({{ tm.longest_session[0] }})</dd>{% endif %}
+    {% if tm.estimate_n %}<dt>Estimates</dt><dd>actual time is {{ '%.1f'|format(tm.estimate_ratio) }}× the estimate (median of {{ tm.estimate_n }})</dd>{% endif %}
+    {% if tm.top_tasks %}<dt>Most time</dt><dd>{% for title, secs in tm.top_tasks %}{{ title }} {{ fmt_duration(secs) }}{{ ' · ' if not loop.last }}{% endfor %}</dd>{% endif %}
+  </dl>
+</section>
+
+<section class="card">
+  <h2>Projects</h2>
+  <table class="stats">
+    <thead><tr><th>Project</th><th>Pending</th><th>Done</th><th>Overdue</th><th>Time</th></tr></thead>
+    <tbody>
+    {% for p in projects %}
+    <tr>
+      <td>{% if p.id %}<a href="{{ url_for('todo.index', project=p.id) }}">{{ p.name }}</a>{% else %}{{ p.name }}{% endif %}</td>
+      <td>{{ p.pending }}</td><td>{{ p.done }}</td><td>{{ p.overdue }}</td><td>{{ fmt_duration(p.time_s) }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+{% if streaks %}
+<section class="card">
+  <h2>Streaks</h2>
+  <table class="stats">
+    <thead><tr><th>Task</th><th>Repeat</th><th>Current</th><th>Best</th><th>Total</th></tr></thead>
+    <tbody>
+    {% for s in streaks %}
+    <tr><td>{{ s.title }}</td><td>{{ s.pattern }}</td><td>{{ s.current_streak }}</td><td>{{ s.best_streak }}</td><td>{{ s.total_completions }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+{% endblock %}

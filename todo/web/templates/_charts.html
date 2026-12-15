@@ -1,0 +1,37 @@
+{# Small, dependency-free chart components (HTML + CSS). One hue: the accent.
+   Every mark is focusable and carries a data-tip tooltip; bars are direct-labelled. #}
+
+{% macro columns(items, max_value, label_every=1, show_values=True) -%}
+{# items: [(label, value, tip, emphasis)] #}
+<div class="cols">
+  {% for label, value, tip, em in items %}
+  <div class="col" tabindex="0" data-tip="{{ tip }}">
+    <span class="col-val">{{ value if show_values and value else '' }}</span>
+    <span class="col-track"><span class="col-mark{{ ' em' if em }}" style="height: {{ (100 * value / max_value) | round(1) if max_value else 0 }}%"></span></span>
+    <span class="col-lab">{{ label if loop.index0 % label_every == 0 else '' }}</span>
+  </div>
+  {% endfor %}
+</div>
+{%- endmacro %}
+
+{% macro hbars(rows) -%}
+{# rows: [(label, value, shown_value, share_pct)] #}
+<div class="hbar">
+  {% set top = rows | map(attribute=1) | max if rows else 0 %}
+  {% for label, value, shown, pct in rows %}
+  <div class="hbar-row" tabindex="0" data-tip="{{ label }}: {{ shown }} ({{ pct }}%)">
+    <span class="hbar-lab" title="{{ label }}">{{ label }}</span>
+    <span class="hbar-track"><span class="hbar-mark" style="width: {{ (100 * value / top) | round(1) if top else 0 }}%"></span></span>
+    <span class="hbar-val">{{ shown }} <small>{{ pct }}%</small></span>
+  </div>
+  {% endfor %}
+</div>
+{%- endmacro %}
+
+{% macro meter(label, ratio, detail) -%}
+<div class="meter" tabindex="0" data-tip="{{ label }}: {{ detail }}">
+  <div class="meter-head"><span>{{ label }}</span><strong>{{ (100 * ratio) | round | int if ratio is not none else '-' }}{{ '%' if ratio is not none }}</strong></div>
+  <div class="meter-track" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ (100 * ratio) | round | int if ratio is not none else 0 }}" aria-label="{{ label }}"><span style="width: {{ (100 * ratio) | round(1) if ratio is not none else 0 }}%"></span></div>
+  <div class="meter-detail">{{ detail }}</div>
+</div>
+{%- endmacro %}

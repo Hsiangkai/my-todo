@@ -1,0 +1,8 @@
+# Cloudflare Tunnel: add this rule to the ingress list in your cloudflared config.yml, above any
+# catch-all rule for the same hostname. Protect /todo with a Cloudflare Access application first,
+# and set TODO_WEB_ALLOWED_EMAIL in ~/.config/my-todo/config.env.
+ingress:
+  - hostname: todo.example.com
+    path: ^/todo(/|$)               # the app is mounted under /todo
+    service: http://127.0.0.1:8000  # must match `todo web --port`
+  - service: http_status:404

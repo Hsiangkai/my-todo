@@ -1,0 +1,14 @@
+# systemd user service for `todo web`. Copy to ~/.config/systemd/user/my-todo-web.service,
+# replace /path/to/my-todo, then: systemctl --user enable --now my-todo-web
+# Settings come from ~/.config/my-todo/config.env.
+# For monthly reports, add a cron line: 5 6 1 * * /path/to/my-todo/.venv/bin/todo report generate
+[Unit]
+Description=my-todo web UI
+After=network.target
+
+[Service]
+ExecStart=/path/to/my-todo/.venv/bin/todo web --host 127.0.0.1 --port 8000
+Restart=on-failure
+
+[Install]
+WantedBy=default.target

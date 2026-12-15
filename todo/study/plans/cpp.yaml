@@ -1,0 +1,952 @@
+subject: "C++ Programming"
+id: cpp
+description: "Comprehensive C++ curriculum from fundamentals to advanced topics"
+topics:
+  - id: cpp.basics
+    title: "Language Basics"
+    estimated_days: 7
+    subtopics:
+      - id: cpp.basics.types
+        title: "Fundamental Types & Variables"
+        estimated_days: 1
+        description:
+          - "Integer types: int, short, long, long long and their unsigned variants"
+          - "Floating point: float, double, long double; precision and representation"
+          - "bool, char, wchar_t, char8_t (C++20)"
+          - "sizeof, alignof and type sizes on different platforms"
+          - "Type aliases: typedef and using"
+          - "Initialization forms: copy, direct, uniform brace {}"
+          - "const and constexpr variables"
+          - "Numeric literals: hex 0x, octal 0, binary 0b, digit separators '"
+
+      - id: cpp.basics.control_flow
+        title: "Control Flow (if, for, while, switch)"
+        estimated_days: 1
+        description:
+          - "if / else if / else; short-circuit evaluation"
+          - "switch / case / default; fallthrough behaviour"
+          - "for loop; while; do-while"
+          - "Range-based for loop and its iterator requirements"
+          - "break, continue, goto (and why to avoid it)"
+          - "Ternary operator ?:"
+
+      - id: cpp.basics.functions
+        title: "Functions & Overloading"
+        estimated_days: 2
+        description:
+          - "Function declaration vs definition; forward declarations"
+          - "Pass by value, reference, and const reference"
+          - "Default arguments and their restrictions"
+          - "Function overloading and overload resolution rules"
+          - "inline functions; when the compiler inlines anyway"
+          - "constexpr functions (evaluated at compile time)"
+          - "Variadic functions (...) vs variadic templates"
+          - "Structured return with multiple values (pair, tuple, structured bindings)"
+
+      - id: cpp.basics.refs_ptrs
+        title: "References & Pointers"
+        estimated_days: 3
+        description:
+          - "Lvalue references: declaration, binding rules, no rebinding"
+          - "Pointers: declaration, dereferencing *, address-of &"
+          - "nullptr vs NULL vs 0"
+          - "Pointer arithmetic and array indexing equivalence"
+          - "const T*, T* const, const T* const — read right to left"
+          - "Passing by pointer vs reference: when to prefer each"
+          - "Void pointers and reinterpret_cast"
+          - "Function pointers and std::function preview"
+
+  - id: cpp.oop
+    title: "Object-Oriented Programming"
+    estimated_days: 10
+    subtopics:
+      - id: cpp.oop.classes
+        title: "Classes & Objects"
+        estimated_days: 2
+        description:
+          - "class vs struct: only difference is default access"
+          - "Member variables and member functions"
+          - "this pointer; what it is and when it matters"
+          - "Const member functions: meaning and guarantees"
+          - "Mutable members; logical vs bitwise constness"
+          - "Static members: class-wide state and functions"
+          - "Nested classes and local classes"
+
+      - id: cpp.oop.constructors
+        title: "Constructors, Destructors & Rule of Three/Five"
+        estimated_days: 2
+        description:
+          - "Default, copy, and move constructors"
+          - "Constructor initializer lists: order, efficiency"
+          - "Explicit constructors: preventing implicit conversions"
+          - "Delegating constructors (C++11)"
+          - "Destructor: when called, virtual destructors"
+          - "Rule of Three: destructor + copy ctor + copy assign"
+          - "Rule of Five: add move ctor + move assign (C++11)"
+          - "Rule of Zero: rely on compiler-generated defaults"
+          - "= default and = delete"
+
+      - id: cpp.oop.inheritance
+        title: "Inheritance & Polymorphism"
+        estimated_days: 3
+        description:
+          - "Single and multiple inheritance syntax"
+          - "Public, protected, private inheritance"
+          - "Object slicing problem and how to avoid it"
+          - "Calling base class constructors from derived"
+          - "Overriding vs hiding (override keyword)"
+          - "final keyword on classes and methods"
+          - "Diamond inheritance and virtual base classes"
+
+      - id: cpp.oop.virtual
+        title: "Virtual Functions & Abstract Classes"
+        estimated_days: 2
+        description:
+          - "virtual keyword: enabling runtime polymorphism"
+          - "vtable and vptr: how virtual dispatch works"
+          - "Pure virtual functions = 0; abstract base classes"
+          - "Interface pattern: all-pure-virtual base"
+          - "override and final specifiers for safety"
+          - "Virtual destructor: why always needed in base classes"
+          - "Virtual function call overhead; when to avoid"
+
+      - id: cpp.oop.access
+        title: "Access Specifiers & Encapsulation"
+        estimated_days: 1
+        description:
+          - "public, protected, private: rules and inheritance"
+          - "friend functions and friend classes"
+          - "Getters and setters; when to expose internals"
+          - "Encapsulation principle: hide implementation details"
+          - "PIMPL idiom for compile-time isolation"
+
+  - id: cpp.memory
+    title: "Memory Management"
+    estimated_days: 8
+    subtopics:
+      - id: cpp.memory.stack_heap
+        title: "Stack vs Heap Allocation"
+        estimated_days: 1
+        description:
+          - "Stack: automatic storage, LIFO, limited size"
+          - "Heap: dynamic storage, manual lifetime management"
+          - "Stack frame layout and function call overhead"
+          - "When to choose heap: unknown size, long lifetime, large objects"
+          - "Memory fragmentation on the heap"
+
+      - id: cpp.memory.new_delete
+        title: "new / delete & Memory Leaks"
+        estimated_days: 2
+        description:
+          - "operator new and operator delete"
+          - "Array forms: new[] and delete[]"
+          - "Placement new: constructing in pre-allocated storage"
+          - "Memory leaks: detection with valgrind / AddressSanitizer"
+          - "Double-free and use-after-free bugs"
+          - "Overloading new/delete for custom allocators"
+
+      - id: cpp.memory.smart_ptrs
+        title: "Smart Pointers (unique_ptr, shared_ptr, weak_ptr)"
+        estimated_days: 3
+        description:
+          - "unique_ptr: exclusive ownership, zero overhead"
+          - "make_unique<T>: preferred construction (C++14)"
+          - "shared_ptr: reference-counted shared ownership"
+          - "make_shared<T>: single allocation for object + control block"
+          - "weak_ptr: non-owning observer; breaks cycles"
+          - "Custom deleters for unique_ptr and shared_ptr"
+          - "enable_shared_from_this pattern"
+          - "Pitfalls: cyclic shared_ptr, raw pointer from get()"
+
+      - id: cpp.memory.raii
+        title: "RAII Idiom"
+        estimated_days: 2
+        description:
+          - "Resource Acquisition Is Initialization: bind lifetime to scope"
+          - "Constructor acquires, destructor releases"
+          - "lock_guard and unique_lock for mutexes"
+          - "File handles with RAII wrappers"
+          - "Exception safety: RAII guarantees cleanup on throw"
+          - "Implementing your own RAII wrapper class"
+
+  - id: cpp.templates
+    title: "Templates & Generic Programming"
+    estimated_days: 10
+    subtopics:
+      - id: cpp.templates.function
+        title: "Function Templates"
+        estimated_days: 2
+        description:
+          - "Template syntax: template<typename T>"
+          - "Type deduction: how the compiler infers T"
+          - "Explicit instantiation: func<int>(x)"
+          - "Template argument deduction rules and edge cases"
+          - "Non-type template parameters (int N, etc.)"
+          - "Overloading function templates with regular functions"
+
+      - id: cpp.templates.class
+        title: "Class Templates"
+        estimated_days: 2
+        description:
+          - "Class template syntax and member definitions outside class"
+          - "Template parameters: type, non-type, template-template"
+          - "Explicit and implicit instantiation"
+          - "Class Template Argument Deduction (CTAD, C++17)"
+          - "Deduction guides"
+          - "Template aliases with using"
+
+      - id: cpp.templates.specialization
+        title: "Template Specialization & SFINAE"
+        estimated_days: 3
+        description:
+          - "Full (explicit) specialization of function and class templates"
+          - "Partial specialization of class templates"
+          - "SFINAE: Substitution Failure Is Not An Error"
+          - "std::enable_if and how to use it"
+          - "std::void_t for detecting member existence"
+          - "Type traits: std::is_integral, std::is_same, etc."
+          - "if constexpr as a cleaner alternative to SFINAE (C++17)"
+
+      - id: cpp.templates.variadic
+        title: "Variadic Templates"
+        estimated_days: 3
+        description:
+          - "Parameter packs: typename... Args"
+          - "Pack expansion: Args... in function calls"
+          - "sizeof...(Args) to count pack elements"
+          - "Recursive variadic template pattern"
+          - "Fold expressions (C++17): (args + ...), (... + args)"
+          - "Forwarding all arguments with std::forward<Args>(args)..."
+          - "Implementing tuple or variant-like types"
+
+  - id: cpp.stl
+    title: "Standard Template Library"
+    estimated_days: 12
+    subtopics:
+      - id: cpp.stl.containers
+        title: "Sequence Containers (vector, list, deque, array)"
+        estimated_days: 3
+        description:
+          - "std::vector: dynamic array, amortized O(1) push_back"
+          - "Capacity vs size; reserve() to avoid reallocations"
+          - "std::array: fixed-size stack array with STL interface"
+          - "std::deque: double-ended queue; efficient front/back"
+          - "std::list: doubly linked list; O(1) splice"
+          - "std::forward_list: singly linked, minimal overhead"
+          - "When to choose which container: access patterns matter"
+          - "Iterator invalidation rules for each container"
+
+      - id: cpp.stl.assoc
+        title: "Associative Containers (map, set, unordered_map)"
+        estimated_days: 3
+        description:
+          - "std::map / std::set: red-black tree, O(log n), ordered"
+          - "std::multimap / std::multiset: allow duplicate keys"
+          - "std::unordered_map / unordered_set: hash table, O(1) avg"
+          - "Custom comparators for ordered containers"
+          - "Custom hash functions for unordered containers"
+          - "Node handles and extract() / merge() (C++17)"
+          - "Structured bindings with pair/map iterators (C++17)"
+
+      - id: cpp.stl.algorithms
+        title: "Algorithms (sort, find, transform, accumulate)"
+        estimated_days: 3
+        description:
+          - "std::sort, std::stable_sort, std::partial_sort"
+          - "std::find, std::find_if, std::find_if_not"
+          - "std::transform: apply function to range"
+          - "std::accumulate and std::reduce"
+          - "std::for_each, std::count, std::count_if"
+          - "std::copy, std::move, std::remove, std::unique"
+          - "std::lower_bound, std::upper_bound, std::binary_search"
+          - "Parallel execution policies: std::execution::par (C++17)"
+
+      - id: cpp.stl.iterators
+        title: "Iterators & Ranges"
+        estimated_days: 2
+        description:
+          - "Iterator categories: input, output, forward, bidirectional, random-access"
+          - "begin() / end(), cbegin() / cend(), rbegin() / rend()"
+          - "Iterator arithmetic and distance()"
+          - "std::inserter, std::back_inserter, std::front_inserter"
+          - "std::ranges namespace: range-based algorithm overloads (C++20)"
+          - "Views and lazy evaluation with std::views (C++20)"
+          - "Pipe syntax: range | std::views::filter(...) | std::views::transform(...)"
+
+      - id: cpp.stl.strings
+        title: "std::string & string_view"
+        estimated_days: 1
+        description:
+          - "std::string: construction, concatenation, comparison"
+          - "substr(), find(), rfind(), replace(), erase()"
+          - "Conversion: std::to_string, std::stoi, std::stod"
+          - "std::string_view: non-owning reference, zero-copy"
+          - "When to use string_view vs const string&"
+          - "String literals: \"\" vs L\"\" vs u8\"\" vs R\"()\""
+          - "std::format for type-safe string formatting (C++20)"
+
+  - id: cpp.modern
+    title: "Modern C++ (C++11/14)"
+    estimated_days: 10
+    subtopics:
+      - id: cpp.modern.move
+        title: "Move Semantics & Rvalue References"
+        estimated_days: 3
+        description:
+          - "Lvalue vs rvalue vs xvalue (glvalue, prvalue)"
+          - "Rvalue references T&&: binding to temporaries"
+          - "Move constructor and move assignment operator"
+          - "std::move: cast to rvalue reference (no actual move)"
+          - "Perfect forwarding with T&& and std::forward<T>"
+          - "Return Value Optimization (RVO) and mandatory copy elision (C++17)"
+          - "When move is implicitly generated vs deleted"
+          - "std::exchange utility"
+
+      - id: cpp.modern.lambda
+        title: "Lambdas & std::function"
+        estimated_days: 2
+        description:
+          - "Lambda syntax: [capture](params) -> ret { body }"
+          - "Capture by value [=], by reference [&], mixed [x, &y]"
+          - "Mutable lambdas: modifying captured copies"
+          - "Generic lambdas with auto parameters (C++14)"
+          - "std::function<R(Args...)> for type-erased callables"
+          - "Lambda as comparator for sort / priority_queue"
+          - "Immediately Invoked Lambda Expressions (IILE)"
+          - "Recursive lambdas with std::function or auto& trick"
+
+      - id: cpp.modern.auto
+        title: "auto, decltype & Type Deduction"
+        estimated_days: 2
+        description:
+          - "auto for variable type deduction: rules and caveats"
+          - "auto& and const auto& to avoid copies"
+          - "decltype(expr): exact type of expression"
+          - "decltype(auto): preserve reference and const"
+          - "Trailing return types: auto func() -> T"
+          - "AAA (Almost Always Auto) style — pros and cons"
+          - "Template argument deduction refresher"
+
+      - id: cpp.modern.concurrency
+        title: "Concurrency (thread, mutex, atomic, future)"
+        estimated_days: 3
+        description:
+          - "std::thread: creation, join, detach"
+          - "std::mutex and std::lock_guard / std::unique_lock"
+          - "std::condition_variable: wait / notify_one / notify_all"
+          - "Data races and undefined behaviour"
+          - "std::atomic<T>: lock-free operations"
+          - "Memory ordering: relaxed, acquire, release, seq_cst"
+          - "std::async, std::future, std::promise"
+          - "std::packaged_task for wrapping callables"
+          - "Thread-safe singleton with std::call_once"
+
+  - id: cpp.cpp17
+    title: "C++17 — The Complete Guide (Josuttis)"
+    estimated_days: 21
+    subtopics:
+      - id: cpp.cpp17.structured_bindings
+        title: "Structured Bindings"
+        estimated_days: 1
+        description:
+          - "auto [a, b] = pair/tuple/array/struct syntax"
+          - "Binding to references with auto& [a, b]"
+          - "Structured bindings with custom types (get<> customisation)"
+          - "Use in range-for over maps: for (auto& [k, v] : map)"
+
+      - id: cpp.cpp17.if_switch_init
+        title: "if and switch with Initialization"
+        estimated_days: 1
+        description:
+          - "if (init; condition) to limit variable scope"
+          - "switch (init; expr) syntax"
+          - "Common pattern: if (auto it = map.find(k); it != map.end())"
+          - "Reduces variable leakage into enclosing scope"
+
+      - id: cpp.cpp17.inline_vars
+        title: "Inline Variables"
+        estimated_days: 1
+        description:
+          - "inline variable definition in headers without ODR violation"
+          - "Replacing extern + definition pattern in .cpp"
+          - "Static inline members in class definitions"
+
+      - id: cpp.cpp17.aggregate_ext
+        title: "Aggregate Extensions"
+        estimated_days: 1
+        description:
+          - "Aggregate initialization with base classes"
+          - "Relaxed aggregate definition: no user-provided constructors"
+          - "Brace-initialization chains through inheritance"
+
+      - id: cpp.cpp17.copy_elision
+        title: "Mandatory Copy Elision (Guaranteed RVO)"
+        estimated_days: 1
+        description:
+          - "Prvalue materialization model"
+          - "Guaranteed copy/move elision in return and throw"
+          - "Unmaterialized objects: no constructor needed"
+          - "Impact on factory functions returning non-moveable types"
+
+      - id: cpp.cpp17.lambda_ext
+        title: "Lambda Extensions"
+        estimated_days: 1
+        description:
+          - "constexpr lambdas: evaluated at compile time"
+          - "Capturing *this by copy"
+          - "Lambdas in unevaluated contexts (sizeof, decltype)"
+
+      - id: cpp.cpp17.attributes
+        title: "New Attributes"
+        estimated_days: 1
+        description:
+          - "[[nodiscard]]: warn when return value is ignored"
+          - "[[maybe_unused]]: suppress unused warnings"
+          - "[[fallthrough]]: silence switch fall-through warning"
+          - "Attribute namespaces and vendor extensions"
+
+      - id: cpp.cpp17.ctad
+        title: "Class Template Argument Deduction (CTAD)"
+        estimated_days: 1
+        description:
+          - "Deducing template arguments from constructor arguments"
+          - "std::pair p{1, 2.0} without explicit <int, double>"
+          - "Deduction guides: how to write them"
+          - "CTAD for standard library types: vector, optional, etc."
+
+      - id: cpp.cpp17.if_constexpr
+        title: "Compile-Time if (if constexpr)"
+        estimated_days: 1
+        description:
+          - "if constexpr (cond): discard branch at compile time"
+          - "Replaces SFINAE/tag dispatch for simpler template branching"
+          - "Must be inside a template; else-branch still parsed but not instantiated"
+          - "Combination with type traits for type-specific code paths"
+
+      - id: cpp.cpp17.fold_expressions
+        title: "Fold Expressions"
+        estimated_days: 1
+        description:
+          - "Unary right fold: (args op ...)"
+          - "Unary left fold: (... op args)"
+          - "Binary folds with initial value"
+          - "Supported operators: +, *, &&, ||, comma, etc."
+          - "Replacing recursive variadic templates"
+
+      - id: cpp.cpp17.optional
+        title: "std::optional<>"
+        estimated_days: 1
+        description:
+          - "optional<T> as a nullable value (no heap allocation)"
+          - "Constructing: std::nullopt, emplace(), make_optional()"
+          - "Accessing: value(), operator*, operator->, value_or()"
+          - "has_value() / bool conversion"
+          - "Monadic operations in C++23 preview: and_then, transform"
+
+      - id: cpp.cpp17.variant
+        title: "std::variant<>"
+        estimated_days: 2
+        description:
+          - "variant<T1, T2, ...>: type-safe union"
+          - "std::get<T> and std::get<N>; std::get_if for safe access"
+          - "std::holds_alternative<T>"
+          - "std::visit with callable/overloaded visitor"
+          - "Overloaded visitor pattern with template lambdas"
+          - "monostate for default-constructible variant"
+          - "valueless_by_exception and exception safety"
+
+      - id: cpp.cpp17.any
+        title: "std::any"
+        estimated_days: 1
+        description:
+          - "any: type-erased container for any copyable value"
+          - "any_cast<T>: safe extraction; throws bad_any_cast"
+          - "has_value(), type(), reset()"
+          - "Performance: small-buffer optimisation in implementations"
+          - "When to prefer any vs variant vs void*"
+
+      - id: cpp.cpp17.string_view
+        title: "std::string_view"
+        estimated_days: 1
+        description:
+          - "Non-owning reference to character sequence"
+          - "Avoids copies for read-only string operations"
+          - "substr(), find(), starts_with(), ends_with()"
+          - "Dangling string_view pitfalls (temporary lifetime)"
+          - "std::string_view vs const std::string& performance"
+
+      - id: cpp.cpp17.filesystem
+        title: "std::filesystem"
+        estimated_days: 2
+        description:
+          - "std::filesystem::path: construction, concatenation, decomposition"
+          - "Querying: exists(), is_regular_file(), is_directory(), file_size()"
+          - "Directory traversal: directory_iterator, recursive_directory_iterator"
+          - "File operations: copy(), rename(), remove(), create_directories()"
+          - "std::filesystem::space() for disk usage"
+          - "Error handling: error_code vs exceptions"
+
+      - id: cpp.cpp17.parallel_stl
+        title: "Parallel STL Algorithms"
+        estimated_days: 1
+        description:
+          - "Execution policies: std::execution::seq, par, par_unseq"
+          - "Which algorithms accept execution policies"
+          - "Data race requirements when using parallel policies"
+          - "Performance considerations and thread pool overhead"
+          - "unseq (vectorisation) vs par (multithreading)"
+
+      - id: cpp.cpp17.pmr
+        title: "Polymorphic Memory Resources (PMR)"
+        estimated_days: 2
+        description:
+          - "std::pmr::memory_resource abstract interface"
+          - "std::pmr::monotonic_buffer_resource: fast arena allocator"
+          - "std::pmr::synchronized_pool_resource"
+          - "pmr containers: std::pmr::vector, std::pmr::string"
+          - "Passing allocators via polymorphism instead of templates"
+
+  - id: cpp.cpp20
+    title: "C++20 — The Complete Guide (Josuttis)"
+    estimated_days: 28
+    subtopics:
+      - id: cpp.cpp20.spaceship
+        title: "Comparisons and Operator <=>"
+        estimated_days: 1
+        description:
+          - "Three-way comparison operator <=> (spaceship)"
+          - "Ordering categories: strong_ordering, weak_ordering, partial_ordering"
+          - "auto operator<=>: compiler-generated comparison"
+          - "Heterogeneous comparisons and rewritten candidates"
+          - "Combining <=> with == for full comparison support"
+
+      - id: cpp.cpp20.concepts_intro
+        title: "Concepts, Requirements & Constraints"
+        estimated_days: 3
+        description:
+          - "concept keyword and concept definitions"
+          - "requires clause: constraining templates"
+          - "requires expression: ad-hoc type requirements"
+          - "Abbreviated function templates with auto parameters"
+          - "Subsumption: more constrained concept wins overload resolution"
+          - "Placeholder types for function parameters (constrained auto)"
+
+      - id: cpp.cpp20.standard_concepts
+        title: "Standard Concepts in Detail"
+        estimated_days: 2
+        description:
+          - "Core language concepts: same_as, derived_from, convertible_to"
+          - "Comparison concepts: equality_comparable, totally_ordered"
+          - "Object concepts: movable, copyable, semiregular, regular"
+          - "Callable concepts: invocable, predicate, relation"
+          - "Iterator and range concepts overview"
+
+      - id: cpp.cpp20.ranges
+        title: "Ranges and Views"
+        estimated_days: 3
+        description:
+          - "std::ranges algorithms: no explicit begin/end, range objects"
+          - "Range concepts: range, sized_range, input_range, etc."
+          - "Views: lazy, composable, pipe-able transformations"
+          - "std::views::filter, transform, take, drop, reverse, join"
+          - "std::views::iota, std::views::all"
+          - "Ownership and reference semantics of views"
+          - "View types in detail: filter_view, transform_view, etc."
+          - "Utilities: std::ranges::to<> (C++23 preview)"
+
+      - id: cpp.cpp20.spans
+        title: "Spans"
+        estimated_days: 1
+        description:
+          - "std::span<T, Extent>: non-owning view over contiguous sequence"
+          - "Dynamic extent vs static extent"
+          - "Creating spans from arrays, vectors, pointers+size"
+          - "Subspan, first(), last()"
+          - "span as safe replacement for pointer+size parameters"
+          - "std::as_bytes / std::as_writable_bytes"
+
+      - id: cpp.cpp20.format
+        title: "Formatted Output (std::format)"
+        estimated_days: 1
+        description:
+          - "std::format(\"Hello {}!\", name): type-safe Python-like formatting"
+          - "Format specifiers: width, precision, fill, align"
+          - "Formatting integers: decimal, hex {:x}, octal {:o}"
+          - "Formatting floats: fixed {:f}, scientific {:e}, {:g}"
+          - "Custom formatter specialisation via std::formatter<T>"
+          - "std::vformat and std::format_to for output iterators"
+          - "std::print and std::println (C++23)"
+
+      - id: cpp.cpp20.chrono
+        title: "Calendars and Timezones (<chrono>)"
+        estimated_days: 2
+        description:
+          - "Calendar types: year, month, day, year_month_day"
+          - "Date arithmetic and validity checking"
+          - "Clock types: system_clock, utc_clock, tai_clock, gps_clock"
+          - "Time zones: std::chrono::time_zone, zoned_time"
+          - "Parsing and formatting dates with std::format"
+          - "Duration literals: 1h, 2min, 500ms, 1us, 1ns"
+
+      - id: cpp.cpp20.jthread
+        title: "std::jthread and Stop Tokens"
+        estimated_days: 1
+        description:
+          - "std::jthread: auto-joining thread (no need for explicit join)"
+          - "Destructor calls join() — no more terminate() on missed join"
+          - "std::stop_source and std::stop_token"
+          - "Cooperative cancellation: stop_token in thread function"
+          - "std::stop_callback: trigger callback on cancellation"
+          - "Comparison with std::thread usage patterns"
+
+      - id: cpp.cpp20.concurrency
+        title: "Concurrency Features"
+        estimated_days: 2
+        description:
+          - "std::latch: single-use countdown synchronisation"
+          - "std::barrier: reusable phase synchronisation"
+          - "std::counting_semaphore and std::binary_semaphore"
+          - "std::atomic_ref<T>: atomic operations on non-atomic objects"
+          - "std::atomic<shared_ptr<T>> and atomic<weak_ptr<T>>"
+          - "std::atomic wait / notify_one / notify_all"
+          - "Hardware interference size: std::hardware_destructive_interference_size"
+
+      - id: cpp.cpp20.coroutines
+        title: "Coroutines"
+        estimated_days: 3
+        description:
+          - "co_await, co_yield, co_return keywords"
+          - "Coroutine frame: heap allocation, promise_type"
+          - "Awaitables and awaiter protocol (await_ready, await_suspend, await_resume)"
+          - "Generator pattern with co_yield"
+          - "Task / async coroutine pattern with co_await"
+          - "std::coroutine_handle<> and resuming coroutines"
+          - "Symmetric transfer and tail-call optimisation"
+          - "Library support: C++23 std::generator"
+
+      - id: cpp.cpp20.modules
+        title: "Modules"
+        estimated_days: 2
+        description:
+          - "export module mymod; — defining a module"
+          - "import mymod; — importing a module"
+          - "Module partitions: module mymod:part;"
+          - "Global module fragment for legacy headers"
+          - "Header units: import <vector>;"
+          - "Visibility: exported vs module-internal declarations"
+          - "Build system support: CMake, clang, MSVC"
+          - "Differences from #include: no macro leakage, faster compilation"
+
+      - id: cpp.cpp20.lambda_ext
+        title: "Lambda Extensions (C++20)"
+        estimated_days: 1
+        description:
+          - "Template lambdas: []<typename T>(T x) {}"
+          - "Lambdas in unevaluated contexts"
+          - "Stateless lambdas are default-constructible and assignable"
+          - "Capturing structured bindings"
+          - "[=] no longer captures this implicitly (deprecation)"
+
+      - id: cpp.cpp20.consteval
+        title: "Compile-Time Computing"
+        estimated_days: 2
+        description:
+          - "consteval: immediate function, must be evaluated at compile time"
+          - "constinit: guarantee constant initialisation (no static init order fiasco)"
+          - "constexpr enhancements: virtual, try/catch, dynamic_cast, typeid"
+          - "std::is_constant_evaluated() to detect compile-time context"
+          - "Constexpr containers: std::vector, std::string in constexpr (C++20)"
+          - "Compile-time string processing examples"
+
+      - id: cpp.cpp20.nttp
+        title: "Non-Type Template Parameter Extensions"
+        estimated_days: 1
+        description:
+          - "Floating-point NTTPs"
+          - "Class types as NTTPs (literal class types)"
+          - "Structural types requirements"
+          - "Using string literals as template parameters via wrapper"
+
+      - id: cpp.cpp20.type_traits
+        title: "New Type Traits"
+        estimated_days: 1
+        description:
+          - "std::type_identity<T>: identity metafunction"
+          - "std::remove_cvref<T>: remove const, volatile, and reference"
+          - "std::is_bounded_array / is_unbounded_array"
+          - "std::is_nothrow_convertible"
+          - "std::common_reference<T, U>: common reference type"
+
+      - id: cpp.cpp20.small_improvements
+        title: "Small Improvements for Core Language"
+        estimated_days: 1
+        description:
+          - "using enum: bring enum values into scope"
+          - "Aggregate improvements: parenthesised aggregate init"
+          - "Ranged-for with initialiser: for (int i=0; auto& x : v)"
+          - "[[likely]] and [[unlikely]] attributes"
+          - "__VA_OPT__ in variadic macros"
+          - "Deprecation of comma operator in subscript context"
+
+  - id: cpp.io
+    title: "I/O & File Handling"
+    estimated_days: 5
+    subtopics:
+      - id: cpp.io.streams
+        title: "iostream & Stream Operators"
+        estimated_days: 1
+        description:
+          - "std::cin, std::cout, std::cerr, std::clog"
+          - "Overloading operator<< and operator>> for custom types"
+          - "Stream state flags: good(), fail(), eof(), bad()"
+          - "Format flags: std::hex, std::setw, std::setprecision, std::fixed"
+          - "std::endl vs '\\n': flush behaviour"
+          - "std::ostringstream / std::istringstream for string I/O"
+
+      - id: cpp.io.files
+        title: "File I/O (fstream, ifstream, ofstream)"
+        estimated_days: 2
+        description:
+          - "std::ifstream: read files, open modes"
+          - "std::ofstream: write files; ios::app vs ios::trunc"
+          - "std::fstream: read and write"
+          - "Checking open success; is_open()"
+          - "Binary I/O: read() and write() with char buffers"
+          - "Seeking: seekg() / seekp(), tellg() / tellp()"
+          - "Line-by-line reading with std::getline"
+
+      - id: cpp.io.formatting
+        title: "Formatting with std::format (C++20)"
+        estimated_days: 2
+        description:
+          - "std::format syntax and format string mini-language"
+          - "Positional and named arguments"
+          - "Fill, align, width, precision, type specifiers"
+          - "Custom formatter specialisation"
+          - "std::format_to with output iterators for performance"
+          - "std::print / std::println (C++23)"
+
+  - id: cpp.exceptions
+    title: "Error Handling & Exceptions"
+    estimated_days: 5
+    subtopics:
+      - id: cpp.exceptions.try_catch
+        title: "try/catch/throw Mechanics"
+        estimated_days: 1
+        description:
+          - "throw expression; throw; (rethrow)"
+          - "catch by reference to avoid slicing"
+          - "catch (...) as catch-all"
+          - "Stack unwinding and destructor calls"
+          - "Exception hierarchy: std::exception, std::runtime_error, etc."
+          - "Nested exceptions: std::throw_with_nested"
+
+      - id: cpp.exceptions.custom
+        title: "Custom Exception Classes"
+        estimated_days: 1
+        description:
+          - "Deriving from std::exception or std::runtime_error"
+          - "Overriding what() to return a message"
+          - "Storing contextual data (file, line, error code)"
+          - "Exception class hierarchy design"
+
+      - id: cpp.exceptions.noexcept
+        title: "noexcept & Exception Safety Guarantees"
+        estimated_days: 2
+        description:
+          - "noexcept specifier: promise not to throw"
+          - "noexcept operator: test at compile time"
+          - "Move operations should be noexcept for strong exception safety"
+          - "Basic guarantee: no leaks, but state may change"
+          - "Strong guarantee: commit-or-rollback"
+          - "No-throw guarantee: noexcept functions"
+          - "std::terminate on violated noexcept"
+
+      - id: cpp.exceptions.errno
+        title: "errno & C-style Error Handling"
+        estimated_days: 1
+        description:
+          - "errno: thread-local integer set by C library"
+          - "perror() and strerror() to print/get message"
+          - "Common codes: ENOENT, EPERM, EINVAL, ENOMEM"
+          - "Checking return values from C APIs"
+          - "Mixing C error handling with C++ exceptions safely"
+
+  - id: cpp.build
+    title: "Build Systems & Tooling"
+    estimated_days: 6
+    subtopics:
+      - id: cpp.build.cmake
+        title: "CMake Basics"
+        estimated_days: 2
+        description:
+          - "CMakeLists.txt structure: cmake_minimum_required, project, add_executable"
+          - "add_library (STATIC, SHARED, INTERFACE)"
+          - "target_include_directories, target_link_libraries"
+          - "find_package for third-party libraries"
+          - "FetchContent for dependency management"
+          - "Build types: Debug, Release, RelWithDebInfo"
+          - "cmake --build, cmake --install"
+          - "Presets and CMakePresets.json"
+
+      - id: cpp.build.linking
+        title: "Static & Dynamic Linking"
+        estimated_days: 2
+        description:
+          - "Static library (.a / .lib): linked at compile time"
+          - "Shared library (.so / .dll): linked at load or runtime"
+          - "Symbol resolution and the linker's job"
+          - "rpath and RUNPATH for finding shared libraries at runtime"
+          - "dlopen / dlsym for runtime dynamic loading"
+          - "Visibility: __attribute__((visibility(\"default\")))"
+          - "Link order matters for static libraries"
+
+      - id: cpp.build.debugging
+        title: "Debugging with GDB / LLDB"
+        estimated_days: 1
+        description:
+          - "Compile with -g (debug symbols)"
+          - "breakpoint, run, next, step, continue, finish"
+          - "print expr, display expr for watching variables"
+          - "backtrace (bt) to see call stack"
+          - "Watchpoints: break on variable change"
+          - "Conditional breakpoints"
+          - "LLDB equivalents of GDB commands"
+
+      - id: cpp.build.sanitizers
+        title: "AddressSanitizer & UBSan"
+        estimated_days: 1
+        description:
+          - "-fsanitize=address: detect heap/stack/global buffer overflows"
+          - "Use-after-free and use-after-return detection"
+          - "-fsanitize=leak: memory leak detector"
+          - "-fsanitize=undefined: undefined behaviour detection"
+          - "Common UBSan errors: signed overflow, null deref, misaligned access"
+          - "-fsanitize=thread (TSan): data race detector"
+          - "Combining sanitizers; performance overhead"
+
+  - id: cpp.cppmove
+    title: "C++ Move Semantics — The Complete Guide (Josuttis)"
+    estimated_days: 18
+    subtopics:
+      - id: cpp.cppmove.motivation
+        title: "The Power of Move Semantics"
+        estimated_days: 1
+        description:
+          - "Why move semantics exist: eliminating unnecessary copies"
+          - "Motivating example: returning and passing large objects"
+          - "Before C++11: copy-on-return and its cost"
+          - "How move semantics improve performance in practice"
+          - "Key insight: moving from temporaries and expiring objects"
+
+      - id: cpp.cppmove.rvalue_refs
+        title: "Rvalue References in Depth"
+        estimated_days: 2
+        description:
+          - "Value categories: lvalue, prvalue, xvalue, glvalue, rvalue"
+          - "Rvalue reference T&&: binds to temporaries and std::move()"
+          - "Overloading on rvalue vs lvalue reference parameters"
+          - "Rvalue reference as function parameter: meaning and use"
+          - "const rvalue references: when they appear (rare)"
+          - "Reference collapsing rules: T& & → T&, T& && → T&, T&& && → T&&"
+
+      - id: cpp.cppmove.special_functions
+        title: "Move Constructor & Move Assignment"
+        estimated_days: 2
+        description:
+          - "Move constructor: T(T&&) — steal resources from source"
+          - "Move assignment operator: T& operator=(T&&)"
+          - "Leaving moved-from object in valid but unspecified state"
+          - "When the compiler generates move operations automatically"
+          - "When move operations are deleted or suppressed"
+          - "Implementing move for classes with heap resources"
+          - "Testing moved-from state: what is guaranteed"
+
+      - id: cpp.cppmove.rule_of_five
+        title: "Class Special Member Functions & Rule of Five"
+        estimated_days: 2
+        description:
+          - "The six special member functions and their interactions"
+          - "Rule of Five: if you define one, define all five"
+          - "Rule of Zero: prefer to own nothing, let members own"
+          - "= default and = delete to control generation"
+          - "Interaction with inheritance: base class destructor suppresses moves"
+          - "noexcept on move operations: critical for container performance"
+          - "std::move_if_noexcept and strong exception safety"
+
+      - id: cpp.cppmove.using_move
+        title: "Using std::move and When Not To"
+        estimated_days: 2
+        description:
+          - "std::move is just a cast to T&&; it does not move anything"
+          - "Correct use: pass ownership to another object"
+          - "std::move on function return value: when it helps vs hurts RVO"
+          - "Moving into containers: push_back with std::move"
+          - "std::move on const objects: silently falls back to copy"
+          - "Pitfalls: using a moved-from object, double-move"
+          - "Reference qualifiers on member functions (& and &&)"
+
+      - id: cpp.cppmove.ref_qualifiers
+        title: "Reference Qualifiers on Member Functions"
+        estimated_days: 1
+        description:
+          - "Lvalue-ref qualifier &: only callable on lvalues"
+          - "Rvalue-ref qualifier &&: only callable on rvalues/temporaries"
+          - "Overloading on & and && for optimised value-path methods"
+          - "Common use: returning member by value from rvalue object"
+          - "Interaction with const: const& vs &&"
+
+      - id: cpp.cppmove.forwarding_refs
+        title: "Universal / Forwarding References"
+        estimated_days: 2
+        description:
+          - "T&& in a template context: forwarding reference, not rvalue ref"
+          - "Type deduction rules: T deduces to T& for lvalues, T for rvalues"
+          - "How reference collapsing makes forwarding references work"
+          - "Distinguishing forwarding references from rvalue references"
+          - "auto&& as a forwarding reference in range-for and lambdas"
+          - "Explicit type specification defeats forwarding reference deduction"
+
+      - id: cpp.cppmove.perfect_forwarding
+        title: "Perfect Forwarding with std::forward"
+        estimated_days: 2
+        description:
+          - "Problem: named rvalue reference is itself an lvalue"
+          - "std::forward<T>(arg): conditional cast preserving value category"
+          - "Factory function pattern: forwarding to constructor"
+          - "emplace_back and emplace: perfect forwarding into containers"
+          - "Forwarding variadic packs: std::forward<Args>(args)..."
+          - "When perfect forwarding breaks: braced-init, overload sets, bitfields"
+          - "Abbreviated function template with forwarding: void f(auto&& arg)"
+
+      - id: cpp.cppmove.move_in_stdlib
+        title: "Move Semantics in the Standard Library"
+        estimated_days: 2
+        description:
+          - "Move-only types: std::unique_ptr, std::thread, std::fstream"
+          - "Passing move-only types: must use std::move"
+          - "std::string move semantics and small-string optimisation (SSO)"
+          - "Container move: moving vector/map transfers ownership of storage"
+          - "std::move_iterator: treat dereferenced iterators as rvalues"
+          - "std::move algorithm: move range elements to destination"
+          - "Moved-from containers: valid but empty"
+
+      - id: cpp.cppmove.move_lambdas
+        title: "Move Semantics in Lambdas"
+        estimated_days: 1
+        description:
+          - "Capturing by move: [x = std::move(x)] in C++14"
+          - "Generalised capture for move-only types"
+          - "Mutable lambdas with moved captures"
+          - "Moving into a lambda that is itself moved"
+          - "C++20 template lambdas and perfect forwarding inside lambdas"
+
+      - id: cpp.cppmove.class_hierarchies
+        title: "Move Semantics in Class Hierarchies"
+        estimated_days: 1
+        description:
+          - "Virtual destructor suppresses compiler-generated move operations"
+          - "Explicitly = default move in polymorphic base classes"
+          - "Slicing on move: moving through base reference"
+          - "noexcept and virtual functions"
+          - "Designing moveable polymorphic class hierarchies"

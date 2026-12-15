@@ -1,0 +1,20 @@
+[
+  {"title": "Learn the transformer architecture", "project": "Reading", "external_id": "transformers",
+   "priority": "high",
+   "notes": "## Goal\nUnderstand attention well enough to explain it.\n\n## Reflect\n- Why scale by sqrt(d)?\n- What do the heads learn?"},
+  {"title": "The Illustrated Transformer", "parent": "transformers", "type": "read", "minutes": 20,
+   "url": "https://jalammar.github.io/illustrated-transformer/", "external_id": "transformers-illustrated"},
+  {"title": "Attention Is All You Need", "parent": "transformers", "type": "paper", "minutes": 45,
+   "url": "https://arxiv.org/abs/1706.03762", "external_id": "transformers-paper"},
+  {"title": "Attention in transformers, visually explained", "parent": "transformers", "type": "video",
+   "minutes": 26, "url": "https://www.youtube.com/watch?v=eMlx5fFNoYc", "external_id": "transformers-video"},
+
+  {"title": "Plan the garden", "project": "Home", "due": "2030-04-01", "external_id": "garden"},
+  {"title": "Buy seeds", "parent": "garden", "minutes": 30, "external_id": "garden-seeds"},
+  {"title": "Fix the fence", "parent": "garden", "priority": "low", "external_id": "garden-fence"},
+
+  {"title": "Write the quarterly summary", "project": "Work", "priority": "high", "due": "2030-01-15",
+   "external_id": "work-summary"},
+  {"title": "Review open pull requests", "project": "Work", "type": "code", "minutes": 15,
+   "external_id": "work-prs"}
+]

@@ -1,0 +1,174 @@
+subject: "ML Compiler Exercise (MLIR)"
+id: mlir_compiler
+description: "End-to-end MLIR tutorial: lowering PyTorch models to native CPU/GPU code via torch-mlir and custom passes (github.com/DavidGinten/ML-compiler-exercise)"
+topics:
+  - id: mlir_compiler.intro
+    title: "Introduction to MLIR"
+    estimated_days: 2
+    subtopics:
+      - id: mlir_compiler.intro.concepts
+        title: "MLIR Core Concepts"
+        estimated_days: 1
+        description:
+          - "Multi-level intermediate representation and its advantages over two-phase compilers"
+          - "MLIR dialects: torch, linalg, arith, memref, llvm and their classification"
+          - "Pass types: transform passes, conversion passes, and analysis passes"
+          - "Lowering pipeline: high-level dialect → exit dialect → LLVM IR → object code"
+          - "torch-mlir: importing PyTorch computation graphs into torch or linalg dialects"
+
+      - id: mlir_compiler.intro.overview
+        title: "Tutorial Scope and Project Goals"
+        estimated_days: 1
+        description:
+          - "End-to-end focus: model definition in PyTorch → native binary execution"
+          - "Supported backends: CPU (x86) and Nvidia GPU (sm_90)"
+          - "Models covered: sample model, MNIST, Flan-T5 transformer"
+          - "Custom extension: OpenBLAS matmul lowering pass"
+          - "Appendix: IREE as a complementary production-grade ML compiler reference"
+
+  - id: mlir_compiler.setup
+    title: "Getting Started and Project Setup"
+    estimated_days: 2
+    subtopics:
+      - id: mlir_compiler.setup.structure
+        title: "Project Structure"
+        estimated_days: 1
+        description:
+          - "externals/: torch-mlir submodule with in-tree LLVM/MLIR checkout"
+          - "lib/: custom pass headers (.h) and implementations (.cpp)"
+          - "src/: Python import scripts, C++ execution and benchmarking harness"
+          - "tools/: tutorial-opt binary definition with pipeline registration"
+          - "tests/: .mlir test files for verifying individual passes"
+
+      - id: mlir_compiler.setup.build
+        title: "Build Environment"
+        estimated_days: 1
+        description:
+          - "Initialize submodules: git submodule update --init --recursive"
+          - "Python 3.10 requirement; create and activate a venv (python3 -m venv dev)"
+          - "Install torch-mlir deps: pip install -r requirements.txt -r torchvision-requirements.txt"
+          - "CMake build for LLVM/MLIR and the custom tutorial-opt binary (see build.sh)"
+          - "modules.sh: cluster-specific environment loading (RWTH HPC paths)"
+
+  - id: mlir_compiler.import
+    title: "Importing PyTorch Models to torch-mlir"
+    estimated_days: 2
+    subtopics:
+      - id: mlir_compiler.import.basics
+        title: "Model Import Basics"
+        estimated_days: 1
+        description:
+          - "torch-mlir output modes: torch dialect, linalg-on-tensor (linalg + arith + base), RAW"
+          - "lower_<model>_python.py pattern: the common import procedure across models"
+          - "Sample model structure: bias addition + linear layer + clamp; output shape 3x5"
+          - "run_<model>.py: execute the model with random constant inputs"
+          - "benchmark_<model>.py: warm-up then 100 iterations (10 for transformer); report avg time"
+
+      - id: mlir_compiler.import.transformer
+        title: "Importing Transformer Models"
+        estimated_days: 1
+        description:
+          - "Flan-T5 model: complex forward() signature with encoder_input_ids, attention_mask, etc."
+          - "Handling optional and keyword arguments during torch-mlir import"
+          - "Shape inference challenges for sequence models vs. fixed-shape feedforward models"
+          - "lower_flan_model.py: annotation and concrete shape specialization approach"
+
+  - id: mlir_compiler.cpu_lowering
+    title: "Lowering Models to x86 Machine Code"
+    estimated_days: 3
+    subtopics:
+      - id: mlir_compiler.cpu_lowering.pipeline
+        title: "Pass Pipeline Design"
+        estimated_days: 1
+        description:
+          - "tutorial-opt: custom binary that registers and exposes the pass pipelines"
+          - "linalgToBufferizationPipeline: canonicalizer → convert-tensor-to-linalg → one-shot-bufferize"
+          - "BufferizationToLLVMPipeline: custom matmul pass + standard lowering to llvm dialect"
+          - "BufferDeallocationPipeline: automatic insertion of buffer dealloc ops"
+          - "Invoking the pipeline: tutorial-opt --pass-pipeline='...' input.mlir"
+
+      - id: mlir_compiler.cpu_lowering.bufferization
+        title: "Bufferization and Memory"
+        estimated_days: 1
+        description:
+          - "Tensor semantics (value/immutable) vs. buffer/memref semantics (aliasable, in-place)"
+          - "OneShotBufferize: converts tensor ops to memref ops in a single analysis phase"
+          - "bufferizeFunctionBoundaries: enables bufferization across function call boundaries"
+          - "memref dialect: typed pointer + shape + layout; the 'pointer + metadata' abstraction"
+          - "Buffer deallocation pipeline: ensures every alloc has a matching dealloc"
+
+      - id: mlir_compiler.cpu_lowering.llvm_exit
+        title: "LLVM Exit Dialect and Code Generation"
+        estimated_days: 1
+        description:
+          - "Lowering chain: linalg → affine → scf → cf → llvm dialect"
+          - "mlir-translate --mlir-to-llvmir: emit .ll LLVM IR file from llvm dialect"
+          - "llc: compile .ll to object file (.o) for the target architecture"
+          - "Linking the object with a C++ driver to call the compiled model as a function"
+
+  - id: mlir_compiler.openblas
+    title: "Custom Pass: OpenBLAS Matmul Integration"
+    estimated_days: 3
+    subtopics:
+      - id: mlir_compiler.openblas.setup
+        title: "OpenBLAS Installation and Linking"
+        estimated_days: 1
+        description:
+          - "Build from source: tar -xvzf OpenBLAS-0.3.31.tar.gz && make -j$(nproc) && make install"
+          - "Default install prefix /opt/OpenBLAS; override with make PREFIX=<dir> install"
+          - "Compiler flags: -L<prefix>/lib -lopenblas"
+          - "Dynamic linker: add path to /etc/ld.so.conf.d/ + ldconfig, or set LD_LIBRARY_PATH"
+          - "Verify: run tests/matmul_to_blas.mlir through tutorial-opt with -convert-matmul-to-blas"
+
+      - id: mlir_compiler.openblas.pass_structure
+        title: "Custom MLIR Pass Structure"
+        estimated_days: 1
+        description:
+          - "Class inherits PassWrapper<..., OperationPass<ModuleOp>>: operates on entire module"
+          - "getDependentDialects: declare required dialects (LLVM, func, memref, arith)"
+          - "runOnOperation: entry point called by the framework; implementation in .cpp file"
+          - "getArgument / getDescription: CLI flag name and help text for the pass"
+          - "Registering the pass in tools/tutorial-opt.cpp and adding it to the pipeline builder"
+
+      - id: mlir_compiler.openblas.rewrite
+        title: "Rewrite Pattern Implementation"
+        estimated_days: 1
+        description:
+          - "ConversionPattern matching linalg.matmul operations within the module"
+          - "Extracting operands A, B, C as memrefs from the matched matmul op"
+          - "Inserting cblas_dgemm / cblas_sgemm function declaration into the parent module"
+          - "Building the FuncOp call with correct CBLAS argument order (row-major, no-transpose)"
+          - "rewriter.replaceOp: substitute the matmul op with the generated library call"
+
+  - id: mlir_compiler.gpu
+    title: "Targeting an Nvidia GPU"
+    estimated_days: 3
+    subtopics:
+      - id: mlir_compiler.gpu.pipeline
+        title: "GPU Pass Pipeline"
+        estimated_days: 1
+        description:
+          - "run_mlir_pipeline.sh: shell script driving the full GPU lowering pass sequence"
+          - "GPU-specific passes: convert-linalg-to-gpu, gpu-to-nvvm, nvvm-to-cubin (sm_90)"
+          - "Tiling strategy: tile size must be tuned per model size; smaller models need smaller tiles"
+          - "Current limitation: Flan-T5 transformer not yet supported on GPU path"
+          - "Standalone GPU Python example (src/python/gpu/) adapted from Stephan Diehl's posts"
+
+      - id: mlir_compiler.gpu.cuda
+        title: "CUDA Integration and Kernel Execution"
+        estimated_days: 1
+        description:
+          - "compile.sh: links MLIR-compiled object with CUDA runtime (-lcuda, -lcudart)"
+          - "MLIR handles kernel launch automatically; no manual CUDA API calls in the driver"
+          - "Driver binary interface is identical for CPU and GPU targets"
+          - "CUDA runtime path is installation-specific; update compile.sh accordingly"
+
+      - id: mlir_compiler.gpu.iree
+        title: "IREE Appendix Overview"
+        estimated_days: 1
+        description:
+          - "IREE (Intermediate Representation Execution Environment): production ML compiler using MLIR"
+          - "Compilation pipeline: input dialects → flow → stream → hal → vm bytecode"
+          - "iree-compile: AOT compilation tool; iree-run-module: runtime execution tool"
+          - "Comparison with the torch-mlir pipeline: IREE targets embedded/mobile as well as server"
+          - "Reading docs/iree_appendix.md for a concise overview before exploring iree.dev"

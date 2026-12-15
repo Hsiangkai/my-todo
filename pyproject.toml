@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "my-todo"
+version = "0.1.0"
+description = "A personal task manager: CLI, terminal UIs and a phone-friendly web app on SQLite"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.10"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Environment :: Console",
+    "Environment :: Web Environment",
+    "Topic :: Office/Business :: Scheduling",
+]
+dependencies = [
+    "click>=8.1",
+    "Flask>=3.0",
+    "google-api-python-client>=2.120",
+    "google-auth-oauthlib>=1.2",
+    "linkify-it-py>=2.0",
+    "markdown-it-py>=3.0",
+    "mdit-py-plugins>=0.4",
+    "pyyaml>=6.0",
+    "textual>=0.47.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-asyncio>=0.23"]
+
+[project.scripts]
+todo = "todo.cli:cli"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["todo*"]
+
+[tool.setuptools.package-data]
+"todo.study" = ["plans/*.yaml"]
+"todo.web" = ["templates/*.html", "static/*"]

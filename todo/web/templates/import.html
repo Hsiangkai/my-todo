@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Import - Todo{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Import tasks</h1>
+  {% if result %}
+  <p class="ok">{{ result.created }} created, {{ result.updated }} updated, {{ result.unchanged }} unchanged.
+    <a href="{{ url_for('todo.index') }}">View tasks</a></p>
+  {% endif %}
+  {% if errors %}
+  <div class="errors">
+    <p><strong>Nothing was imported.</strong> Fix these and try again:</p>
+    <ul>{% for e in errors %}<li>{% if e.row %}Row {{ e.row }}: {% endif %}{{ e.error }}</li>{% endfor %}</ul>
+  </div>
+  {% endif %}
+  <form method="post" class="grid">
+    <label class="wide">Paste one task per line (indent for sub-tasks), CSV with a header row, or JSON
+      <textarea name="text" rows="14" spellcheck="false" class="mono" required>{{ text }}</textarea>
+    </label>
+    <label>Default project
+      <select name="project">
+        <option value="">(none)</option>
+        {% for p in projects %}<option value="{{ p.name }}" {% if p.name == project %}selected{% endif %}>{{ p.name }}</option>{% endfor %}
+      </select>
+    </label>
+    <div class="wide"><button class="btn primary">Import</button></div>
+  </form>
+</section>
+
+<details class="card">
+  <summary>Format</summary>
+  <div class="md">
+    <p>Fields: <code>title</code> (required), <code>project</code>, <code>priority</code> (1/2/3 or high/normal/low),
+      <code>due</code> (YYYY-MM-DD), <code>notes</code> (Markdown), <code>url</code>, <code>type</code>, <code>minutes</code>,
+      <code>external_id</code>, <code>parent</code> (a parent's external_id, or <code>#123</code> for a task id),
+      <code>status</code> (pending/done).</p>
+    <p>Rows with an <code>external_id</code> that already exists update that task (only the fields given);
+      re-importing the same file creates no duplicates. Projects are created if missing. Every row is checked
+      first: if any row is invalid, nothing is imported.</p>
+    <pre><code>title,project,type,minutes,url,external_id,parent
+Section 3: Attention,AI,,,,s3,
+Illustrated Transformer,,read,20,https://jalammar.github.io/illustrated-transformer/,s3-illustrated,s3</code></pre>
+  </div>
+</details>
+{% endblock %}

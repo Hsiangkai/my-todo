@@ -1,0 +1,168 @@
+subject: "MLIR Tutor (Groverkss)"
+id: mlir_tutor
+description: "Hands-on MLIR tutorial: build custom dialects, write lowering passes, and use the transform dialect (github.com/Groverkss/mlir-tutor, tutorial/)"
+topics:
+  - id: mlir_tutor.ch1
+    title: "Ch1: CPU Vector DSL"
+    estimated_days: 4
+    subtopics:
+      - id: mlir_tutor.ch1.dialect_def
+        title: "Defining the Tiny Dialect in TableGen"
+        estimated_days: 1
+        description:
+          - "TinyDialect.td: dialect namespace, tiny.ptr type definition"
+          - "Op definitions: tiny.constant, tiny.addf/subf/mulf/divf, tiny.sum"
+          - "Index ops: tiny.addi/subi/muli/divi"
+          - "Memory ops: tiny.load and tiny.store with tiny.ptr and index operands"
+          - "Exercise 1: implement the missing op definitions following existing patterns"
+
+      - id: mlir_tutor.ch1.arith_lowering
+        title: "TinyToArith Lowering Pass"
+        estimated_days: 1
+        description:
+          - "RewritePattern-based conversion: match an op, emit arith dialect ops, erase"
+          - "tiny.constant -> arith.constant; tiny.addf -> arith.addf (1-to-1 mappings)"
+          - "tiny.sum -> arith.addf + arith.reduction (1-to-2 mapping)"
+          - "Exercise 2: implement remaining patterns (subf, mulf, divf, subi, muli, divi)"
+          - "Run make check-tutorial-ch1; test/lower-to-arith.mlir verifies correctness"
+
+      - id: mlir_tutor.ch1.llvm_lowering
+        title: "TinyToLLVM Lowering Pass and Type Conversion"
+        estimated_days: 1
+        description:
+          - "TypeConverter: maps tiny.ptr to llvm.ptr; needed when operand types change"
+          - "tiny.load -> llvm.getelementptr + llvm.load (pointer arithmetic)"
+          - "tiny.store -> llvm.getelementptr + llvm.store"
+          - "Exercise 3: implement the tiny.store pattern; test/lower-to-llvm.mlir"
+          - "Full pipeline reuses upstream arith -> llvm conversion (MLIR infrastructure reuse)"
+
+      - id: mlir_tutor.ch1.e2e
+        title: "End-to-End: square.py Playground"
+        estimated_days: 1
+        description:
+          - "Python DSL in square.py: load vector, square elementwise, store"
+          - "Run python3 square.py to see the full lowering to LLVM IR"
+          - "Challenge: write a 64x64x64 matmul using vectors of width 8 with Python loops"
+          - "Inspect IR at each stage to build intuition for dialect progression"
+
+  - id: mlir_tutor.ch2
+    title: "Ch2: CPU Vector DSL with Loops"
+    estimated_days: 2
+    subtopics:
+      - id: mlir_tutor.ch2.accumulate_op
+        title: "tiny_loop.accumulate Operation"
+        estimated_days: 1
+        description:
+          - "Semantics: for i in range(0, size, step) with SSA loop-carried variables"
+          - "inits=[...] provide initial values; body returns updated carried values"
+          - "TinyLoopDialect.td / .h: op definition and registration"
+          - "matmul.py: nested accumulate loops implementing a full MxNxK matmul"
+          - "Run python3 matmul.py to observe lowering output"
+
+      - id: mlir_tutor.ch2.scf_lowering
+        title: "TinyLoopToSCF Lowering Pass"
+        estimated_days: 1
+        description:
+          - "Target: scf.for with lower_bound=0, upper_bound=size, step=step"
+          - "Loop-carried variables map to scf.for iter_args / yielded values"
+          - "Exercise 1: implement the accumulate -> scf.for rewrite pattern (pseudo-code provided)"
+          - "--mlir-print-ir-after-failure flag for debugging generated IR on test failure"
+          - "Challenge: add tiny_loop.if_zero and lower it to scf.if"
+
+  - id: mlir_tutor.ch3
+    title: "Ch3: GPU Tile DSL"
+    estimated_days: 4
+    subtopics:
+      - id: mlir_tutor.ch3.tile_model
+        title: "Tile-Based Programming Model"
+        estimated_days: 1
+        description:
+          - "Tile: statically shaped 2-D array with a layout attribute"
+          - "Layout attribute: thread=(Y,X), vector_size=N — maps thread IDs to tile slices"
+          - "(thread_y, thread_x) -> tile[thread_y*num_thread_x, thread_x : thread_x+vector_size]"
+          - "Programs at workgroup/thread-block level; compiler lowers to SIMT automatically"
+          - "Operations: tiny_tile.splat, elementwise, sum, load, store"
+
+      - id: mlir_tutor.ch3.interface
+        title: "TinyTileLoweringOpInterface"
+        estimated_days: 1
+        description:
+          - "Interface-based dispatch: each op implements convertToSIMT instead of separate patterns"
+          - "ElementwiseOp and SplatOp: already implemented as reference"
+          - "Exercise 1a: add the interface declaration to LoadOp, StoreOp, SumOp in .td file"
+          - "Exercise 1b: implement convertToSIMT for each in TinyTileDialect.cpp"
+          - "Type converter: tiny_tile.tile<HxW, layout> -> vector<vector_size x f16>"
+
+      - id: mlir_tutor.ch3.simt_lowering
+        title: "Tile-to-SIMT Lowering Details"
+        estimated_days: 1
+        description:
+          - "LoadOp: gpu.thread_id + index arithmetic -> tiny.load per thread"
+          - "StoreOp: gpu.thread_id + index arithmetic -> tiny.store per thread"
+          - "SumOp: tiny.sum -> vector.extract -> gpu.subgroup_reduce -> vector.broadcast"
+          - "gpu.thread_id gives per-thread lane ID used to compute per-thread tile slice offset"
+          - "Result can be further compiled to PTX or AMDGPU-ASM via NVVM/ROCDL dialects"
+
+      - id: mlir_tutor.ch3.playground
+        title: "GPU Dot Product Playground"
+        estimated_days: 1
+        description:
+          - "gpu_dot_product.py: dot product over MxK arrays using 1x256 tiles and LAYOUT(1,32,8)"
+          - "block_id_x() intrinsic: each GPU block processes a different chunk"
+          - "Accumulate loop over K dimension; sum final tile; store scalar result"
+          - "Run python3 gpu_dot_product.py to see tile IR lowered to SIMT code"
+          - "Challenge: implement tiny_tile.matmul and reason about layout impact"
+
+  - id: mlir_tutor.ch4
+    title: "Ch4: Linalg and Transform Dialect"
+    estimated_days: 5
+    subtopics:
+      - id: mlir_tutor.ch4.linalg_generic
+        title: "linalg.generic: Structured Loop Nests"
+        estimated_days: 1
+        description:
+          - "linalg.generic: perfectly nested loop described by indexing_maps and iterator_types"
+          - "indexing_maps: affine_map from iteration space (m,n,k) to operand indices"
+          - "iterator_types: parallel (independent) or reduction (must be accumulated)"
+          - "Body receives scalar elements at (m,k), (k,n), (m,n); yields updated output element"
+          - "linalg.matmul / linalg.fill: named ops that desugar to linalg.generic"
+
+      - id: mlir_tutor.ch4.transform_basics
+        title: "Transform Dialect Basics"
+        estimated_days: 1
+        description:
+          - "transform.named_sequence @__transform_main: entry point for transformation script"
+          - "transform.structured.match: find ops by name; returns !transform.any_op handle"
+          - "transform.structured.tile_using_for: tile a linalg op with scf.for loops"
+          - "Run with tutorial-opt --transform-interpreter; transform IR is separate from payload IR"
+          - "Reference: upstream transform dialect tutorial at mlir.llvm.org/docs/Tutorials/transform/"
+
+      - id: mlir_tutor.ch4.tile_and_fuse
+        title: "Tiling, Fusion, and Vectorization Examples"
+        estimated_days: 1
+        description:
+          - "Example 01: convert-linalg-to-loops — shows conceptual loop nest for linalg.generic"
+          - "Example 02: tile_using_for — single-op tiling with tile_sizes [16,16,8]"
+          - "Example 03: tile_using_for_all (consumer) then fuse producer into scf.forall"
+          - "Tile-and-fuse pattern: tile consumer first, fuse producer to avoid redundant memory"
+          - "Example 04: vectorization after tiling+fusion; Example 05: full tensor -> LLVM pipeline"
+
+      - id: mlir_tutor.ch4.exercises
+        title: "Transform Dialect Exercises"
+        estimated_days: 1
+        description:
+          - "Exercise 1: two-level cache tiling (L2 [64,64,32], L1 [16,16,8]) without fusion"
+          - "Exercise 2: two-level tiling with fusion — tile add (consumer), fuse matmul and fill"
+          - "Exercise 3: custom transform op transform.tiny.tile_to_l2_l1 in TinyTransformOps.td"
+          - "TinyTileToL2L1Op::applyToOne: cast to TilingInterface, call scf::tileUsingSCF twice"
+          - "Run make check-tutorial-ch4; switch to ch4-exercise branch for exercise stubs"
+
+      - id: mlir_tutor.ch4.bufferize_llvm
+        title: "Bufferization and Full Lowering Pipeline"
+        estimated_days: 1
+        description:
+          - "one-shot-bufferize with bufferize-function-boundaries: tensor -> memref"
+          - "convert-linalg-to-loops -> convert-scf-to-cf -> convert-vector-to-llvm"
+          - "convert-func-to-llvm + reconcile-unrealized-casts: finalize LLVM dialect"
+          - "Full command shown in Example 05; produces LLVM IR ready for llc/clang"
+          - "Relationship to ch1-ch3: same exit point (llvm dialect), different entry paths"

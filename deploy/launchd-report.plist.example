@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- macOS: archive last month's report on the 1st at 06:05 (runs on wake if the Mac was asleep).
+     Copy to ~/Library/LaunchAgents/com.example.my-todo-report.plist, replace /path/to/my-todo, then
+       launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.example.my-todo-report.plist -->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.example.my-todo-report</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/path/to/my-todo/.venv/bin/todo</string>
+        <string>report</string>
+        <string>generate</string>
+    </array>
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Day</key>
+        <integer>1</integer>
+        <key>Hour</key>
+        <integer>6</integer>
+        <key>Minute</key>
+        <integer>5</integer>
+    </dict>
+    <key>StandardOutPath</key>
+    <string>/tmp/my-todo-report.log</string>
+    <key>StandardErrorPath</key>
+    <string>/tmp/my-todo-report.log</string>
+</dict>
+</plist>

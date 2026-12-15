@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% from "_charts.html" import columns, hbars, meter %}
+{% block title %}{{ d.label }} report - Todo{% endblock %}
+{% block content %}
+{% set s, q = d.summary, d.quality %}
+<p class="crumbs"><a href="{{ url_for('todo.reports_page') }}">Reports</a></p>
+<div class="period-nav">
+  <h1 style="text-align:left">{{ d.label }}</h1>
+  {% if not preview %}<a class="btn small" href="{{ url_for('todo.report_markdown', period=d.period) }}">Download .md</a>{% endif %}
+</div>
+{% if preview %}<p class="notice">Preview of the month so far. It is archived automatically on the 1st.</p>{% endif %}
+
+{% set delta = s.done - s.prev_done %}
+<section class="tiles">
+  <div class="tile"><span class="n">{{ s.done }}</span><span class="l">completed</span></div>
+  <div class="tile"><span class="n {{ 'up' if delta > 0 else ('down' if delta < 0) }}">{{ '+' if delta > 0 }}{{ delta if delta else '±0' }}</span><span class="l">vs {{ d.prev_label }}</span></div>
+  <div class="tile"><span class="n">{{ fmt_duration(s.tracked_s) }}</span><span class="l">tracked</span></div>
+  <div class="tile"><span class="n">{{ s.longest_streak }}</span><span class="l">longest streak (days)</span></div>
+</section>
+
+<section class="card">
+  <h2>Completed per day</h2>
+  {{ columns(charts.daily, charts.daily_max, show_values=False) }}
+</section>
+
+<section class="card">
+  <div class="meters">
+    {{ meter("Active days", s.active_days / s.days_in_month, s.active_days ~ " of " ~ s.days_in_month ~ " days") }}
+    {{ meter("On time", (q.on_time / q.with_due) if q.with_due else none, q.on_time ~ " of " ~ q.with_due ~ " with a due date") }}
+    {{ meter("Completed vs created", (q.completed / q.created) if q.created else none, q.completed ~ " done, " ~ q.created ~ " created") }}
+  </div>
+  <dl class="kv">
+    {% if s.best_day %}<dt>Best day</dt><dd>{{ s.best_day[1] }} done on {{ s.best_day[0] }}</dd>{% endif %}
+    {% if d.top_time %}<dt>Most time</dt><dd>{% for t, sec in d.top_time %}{{ t }} {{ fmt_duration(sec) }}{{ ' · ' if not loop.last }}{% endfor %}</dd>{% endif %}
+    {% if d.high_priority %}<dt>High priority</dt><dd>{% for h in d.high_priority %}{{ h.title }}{{ ' · ' if not loop.last }}{% endfor %}</dd>{% endif %}
+  </dl>
+</section>
+
+<div class="chart-grid">
+  {% if charts.done_by_project %}<section class="card"><h2>Completed by project</h2>{{ hbars(charts.done_by_project) }}</section>{% endif %}
+  {% if charts.time_by_project %}<section class="card"><h2>Time by project</h2>{{ hbars(charts.time_by_project) }}</section>{% endif %}
+  {% if charts.by_type %}<section class="card"><h2>By type</h2>{{ hbars(charts.by_type) }}</section>{% endif %}
+</div>
+
+{% if d['items'] %}
+<details class="card">
+  <summary>All {{ d['items']|length }} completed items</summary>
+  {% set ns = namespace(day=None) %}
+  {% for i in d['items'] %}
+    {% if i.date != ns.day %}{% if ns.day %}</ul>{% endif %}{% set ns.day = i.date %}<h3>{{ i.date }}</h3><ul class="tasks done-list">{% endif %}
+    <li class="task done"><div class="row">
+      <span class="time">{{ i.time }}</span>
+      <div class="body">
+        {% if i.task_id %}<a class="title" href="{{ url_for('todo.task_detail', task_id=i.task_id) }}">{{ i.title }}</a>{% else %}<span class="title">{{ i.title }}</span>{% endif %}
+        <div class="meta">
+          {% if i.project %}<span class="proj">{{ i.project }}</span>{% endif %}
+          {% if i.kind == 'recurrent' %}<span class="tag">recurrent</span>{% endif %}
+          {% if i.parent %}<span class="parent">in {{ i.parent }}</span>{% endif %}
+        </div>
+      </div>
+    </div></li>
+    {% if loop.last %}</ul>{% endif %}
+  {% endfor %}
+</details>
+{% endif %}
+
+{% if not preview %}
+<form method="post" action="{{ url_for('todo.report_generate') }}" class="regen"
+      data-confirm="Rebuild this report from the current data? The archived version will be replaced.">
+  <input type="hidden" name="month" value="{{ d.period }}">
+  <input type="hidden" name="force" value="1">
+  <span>Archived {{ d.generated_at[:16].replace('T', ' ') }} UTC</span>
+  <button class="btn small ghost">Regenerate</button>
+</form>
+{% endif %}
+{% endblock %}

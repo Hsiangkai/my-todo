@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% from "_macros.html" import task_row, action, project_select, priority_select, priority_quick with context %}
+{% block title %}{{ task.title }} - Todo{% endblock %}
+{% block content %}
+{% set due, overdue = due_info(task) %}
+
+<p class="crumbs">
+  <a href="{{ url_for('todo.index') }}">Tasks</a>
+  {% if parent %} / <a href="{{ url_for('todo.task_detail', task_id=parent.id) }}">{{ parent.title }}</a>{% endif %}
+</p>
+
+<section class="card detail">
+  <h1 class="{{ 'done' if task.status == 'done' }}">{{ task.title }}</h1>
+  <div class="meta">
+    <span class="id">#{{ task.id }}</span>
+    <span class="tag">{{ task.status }}</span>
+    {% if task.focused %}<span class="tag focus">focus</span>{% endif %}
+    {% if task.project_id %}<span class="proj">{{ pmap.get(task.project_id, '') }}</span>{% endif %}
+    {% if task.task_type %}<span class="tag kind">{{ task.task_type }}</span>{% endif %}
+    {% if task.est_minutes %}<span class="mins">{{ task.est_minutes }} min</span>{% endif %}
+    {% if task.recur_pattern %}<span class="tag">{{ task.recur_pattern }}: {{ task.period_start }} to {{ task.period_end }}</span>{% endif %}
+    {% if due %}<span class="due">due {{ due }}</span>{% endif %}
+    {% if overdue %}<span class="tag overdue">overdue</span>{% endif %}
+  </div>
+  {% if task.url %}<p class="link"><a href="{{ task.url }}" target="_blank" rel="noopener noreferrer">{{ url_host(task.url) }} &#8599;</a> <span class="url">{{ task.url }}</span></p>{% endif %}
+  {% if task.notes %}<div class="notes md">{{ markdown(task.notes) }}</div>{% endif %}
+  {% if log.total_s %}<p class="logged">Time logged: <strong>{{ fmt_duration(log.total_s) }}</strong></p>{% endif %}
+
+  <div class="toolbar">
+    {{ priority_quick(task) }}
+    {% if task.status == 'pending' %}
+      {{ action('todo.done', 'Done', task.id, 'primary') }}
+      {{ action('todo.start', 'Start timer', task.id) }}
+      {{ action('todo.focus', 'Unfocus' if task.focused else 'Focus', task.id) }}
+    {% else %}
+      {{ action('todo.undone', 'Mark pending', task.id) }}
+    {% endif %}
+    <form method="post" class="inline" action="{{ url_for('todo.delete', task_id=task.id) }}"
+          data-confirm="Delete this task and all its sub-tasks?">
+      <input type="hidden" name="next" value="{{ url_for('todo.index') }}">
+      <button class="btn danger">Delete</button>
+    </form>
+  </div>
+</section>
+
+<section class="card">
+  {% set prog = progress(task.id) %}
+  <h2>Sub-tasks {% if prog %}<span class="count">{{ prog[0] }}/{{ prog[1] }} done</span>{% else %}<span class="count">0</span>{% endif %}</h2>
+  {% if prog %}<div class="bar"><span style="width: {{ (100 * prog[0] / prog[1]) | round | int }}%"></span></div>{% endif %}
+  {% if subtasks %}
+  <ul class="tasks">
+    {% for t in subtasks %}{{ task_row(t, pmap) }}{% endfor %}
+  </ul>
+  {% endif %}
+  <form method="post" action="{{ url_for('todo.add_task') }}" class="add-main">
+    <input type="hidden" name="next" value="{{ current_path }}">
+    <input type="hidden" name="parent_id" value="{{ task.id }}">
+    <input name="title" placeholder="Add a sub-task..." required autocomplete="off">
+    <button class="btn">Add</button>
+  </form>
+</section>
+
+<details class="card">
+  <summary>Edit</summary>
+  <form method="post" action="{{ url_for('todo.edit', task_id=task.id) }}" class="grid">
+    <input type="hidden" name="next" value="{{ current_path }}">
+    <label class="wide">Title <input name="title" value="{{ task.title }}" required></label>
+    <label>Project {{ project_select(projects, task.project_id) }}</label>
+    <label>Priority {{ priority_select(task.priority) }}</label>
+    <label>Due <input type="date" name="due_date" value="{{ task.due_date or '' }}"></label>
+    <label>Type <input name="task_type" list="task-types" value="{{ task.task_type or '' }}"></label>
+    <label>Minutes <input type="number" name="est_minutes" min="1" max="1440" inputmode="numeric" value="{{ task.est_minutes or '' }}"></label>
+    <datalist id="task-types">{% for k in type_options %}<option value="{{ k }}">{% endfor %}</datalist>
+    <label class="wide">Link <input type="url" name="url" value="{{ task.url or '' }}" placeholder="https://..."></label>
+    <label class="wide">Notes (Markdown) <textarea name="notes" rows="8">{{ task.notes or '' }}</textarea></label>
+    <div class="wide"><button class="btn primary">Save</button></div>
+  </form>
+</details>
+
+{% if log.by_task %}
+<details class="card">
+  <summary>Time sessions</summary>
+  {% for entry in log.by_task %}
+  <h3>{{ entry.title }} <span class="count">{{ fmt_duration(entry.total_s) }}</span></h3>
+  <table class="sessions">
+    {% for s in entry.sessions %}
+    <tr><td>{{ s.started_at[:16].replace('T', ' ') }}</td><td>{{ fmt_duration(s.duration_s or 0) }}</td></tr>
+    {% endfor %}
+  </table>
+  {% endfor %}
+</details>
+{% endif %}
+{% endblock %}

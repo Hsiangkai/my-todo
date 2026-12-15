@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}History - Todo{% endblock %}
+{% block content %}
+<div class="filters">
+  <div class="seg">
+    {% for p in periods %}
+    <a class="{{ 'on' if period == p }}" href="{{ link(period=p) }}">{{ p }}</a>
+    {% endfor %}
+  </div>
+  <form method="get" class="proj-filter">
+    <input type="hidden" name="period" value="{{ period }}">
+    <input type="hidden" name="date" value="{{ ref.isoformat() }}">
+    <select name="project" data-autosubmit aria-label="Project">
+      <option value="">All projects</option>
+      {% for p in projects %}<option value="{{ p.id }}" {% if p.id == project_filter %}selected{% endif %}>{{ p.name }}</option>{% endfor %}
+    </select>
+  </form>
+</div>
+
+<div class="period-nav">
+  <a class="btn small" href="{{ prev_url }}" aria-label="Previous {{ period }}">&lsaquo;</a>
+  <h1>{{ h.label }}</h1>
+  <a class="btn small" href="{{ next_url }}" aria-label="Next {{ period }}">&rsaquo;</a>
+  {% if not is_current %}<a class="btn small ghost" href="{{ today_url }}">Today</a>{% endif %}
+</div>
+
+{% set n = h.items|length %}{% set delta = n - h.previous_count %}
+<section class="tiles three">
+  <div class="tile"><span class="n">{{ n }} done</span><span class="l">completed</span></div>
+  <div class="tile"><span class="n {{ 'up' if delta > 0 else ('warn' if delta < 0) }}">{{ '+' if delta > 0 }}{{ delta }}</span><span class="l">vs previous {{ period }}</span></div>
+  <div class="tile"><span class="n">{{ fmt_duration(h.tracked_s) }}</span><span class="l">tracked</span></div>
+</section>
+
+{% if bars %}
+<section class="card">
+  <div class="bars {{ period }}">
+    {% for label, count, d, kind in bars %}
+    <a class="bar-col" href="{{ link(period=kind, date=d.isoformat()) }}" title="{{ count }} done">
+      <span class="bar-v"><span style="height: {{ (100 * count / bar_max) | round | int }}%"></span></span>
+      <span class="bar-n">{{ count if count }}</span>
+      <span class="bar-l">{{ label }}</span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% set ns = namespace(day=None) %}
+{% for i in h.items %}
+  {% if i.when.date() != ns.day %}
+    {% if ns.day %}</ul></section>{% endif %}
+    {% set ns.day = i.when.date() %}
+    <section class="card"><h2>{{ i.when.strftime("%a %-d %b") }}</h2><ul class="tasks done-list">
+  {% endif %}
+  <li class="task done">
+    <div class="row">
+      <span class="time">{{ i.when.strftime("%H:%M") }}</span>
+      <div class="body">
+        {% if i.task_id %}<a class="title" href="{{ url_for('todo.task_detail', task_id=i.task_id) }}">{{ i.title }}</a>{% else %}<span class="title">{{ i.title }}</span>{% endif %}
+        <div class="meta">
+          {% if i.project %}<span class="proj">{{ i.project }}</span>{% endif %}
+          {% if i.kind == 'recurrent' %}<span class="tag">recurrent</span>{% endif %}
+          {% if i.parent_title %}<span class="parent">in {{ i.parent_title }}</span>{% endif %}
+          {% if i.time_s %}<span class="mins">{{ fmt_duration(i.time_s) }}</span>{% endif %}
+        </div>
+      </div>
+    </div>
+  </li>
+  {% if loop.last %}</ul></section>{% endif %}
+{% else %}
+<p class="empty">Nothing completed in this {{ period }}.</p>
+{% endfor %}
+{% endblock %}
