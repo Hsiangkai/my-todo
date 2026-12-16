@@ -23,6 +23,7 @@ todo/
   time_tracking.py  # start_timer(), stop_timer(), get_log(), format_duration()
   timelog.py        # notify_start()/notify_stop(): optional best-effort sync to an external time tracker
   stats.py          # get_overall_stats(), get_project_stats(), get_streak_stats(), get_achievement_stats()
+  agenda.py         # agenda_between(): pending tasks scheduled per day (web calendar)
   history.py        # period_bounds(), get_history(): completions per day/week/month/year (local time)
   reports.py        # build/generate_month_report(), list/get_report(): frozen monthly snapshots in `reports`
   formatting.py     # All print_*() display functions (stdlib only, no rich/colorama)
