@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "_macros.html" import project_select, priority_select with context %}
+{% block title %}Add task - Todo{% endblock %}
+{% block content %}
+<p class="crumbs"><a href="{{ back }}">&lsaquo; Back</a></p>
+<h1 class="page-title">Add task</h1>
+
+{% if added %}
+<p class="ok">Added <a href="{{ url_for('todo.task_detail', task_id=added.id) }}">{{ added.title }}</a>.</p>
+{% endif %}
+
+<form class="card add-form" method="post" action="{{ url_for('todo.add_task') }}">
+  <input type="hidden" name="next" value="{{ back }}">
+  <div class="grid">
+    <label class="wide">Title <input name="title" required autocomplete="off" autofocus></label>
+    <label>Project {{ project_select(projects, project_id) }}</label>
+    <label>Priority {{ priority_select() }}</label>
+    <label>Due <input type="date" name="due_date"></label>
+    <label>Repeat
+      <select name="recur">
+        <option value="">never</option>
+        <option value="daily">daily</option>
+        <option value="weekly">weekly</option>
+      </select>
+    </label>
+    <label>Type <input name="task_type" list="task-types" placeholder="read, video, ..."></label>
+    <label>Minutes <input type="number" name="est_minutes" min="1" max="1440" inputmode="numeric"></label>
+    <datalist id="task-types">{% for k in type_options %}<option value="{{ k }}">{% endfor %}</datalist>
+    <label class="wide">Link <input type="url" name="url" placeholder="https://..."></label>
+    <label class="wide">Notes (Markdown) <textarea name="notes" rows="6"></textarea></label>
+  </div>
+  <div class="toolbar">
+    <button class="btn primary">Add task</button>
+    <button class="btn" name="again" value="1">Add and new</button>
+    <a class="btn ghost" href="{{ back }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

@@ -632,9 +632,20 @@ def stats():
 # Mutations (POST → redirect)
 # ---------------------------------------------------------------------------
 
-@bp.route("/add", methods=["POST"])
+@bp.route("/add", methods=["GET", "POST"])
 def add_task():
     conn = get_db()
+    if request.method == "GET":
+        added = _opt_int(request.args.get("added"))
+        return render_template(
+            "add.html",
+            projects=list_projects_ordered(conn),
+            project_id=_opt_int(request.args.get("project")),
+            back=_safe_next(url_for("todo.index")),
+            added=get_task(conn, added) if added else None,
+            type_options=TASK_TYPES,
+            timer=get_active_timer(conn),
+        )
     title = request.form.get("title", "").strip()
     if not title:
         abort(400, "Title is required")
@@ -650,7 +661,7 @@ def add_task():
         parent = _task_or_404(parent_id)
         if project_id is None:
             project_id = parent.project_id
-    create_task(
+    task = create_task(
         conn,
         title=title,
         project_id=project_id,
@@ -663,6 +674,9 @@ def add_task():
         task_type=_opt_type(request.form.get("task_type")),
         est_minutes=_opt_minutes(request.form.get("est_minutes")),
     )
+    if request.form.get("again"):
+        return redirect(url_for("todo.add_task", project=project_id, added=task.id,
+                                next=_safe_next(url_for("todo.index"))))
     return _back()
 
 

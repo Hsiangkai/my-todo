@@ -59,7 +59,17 @@ main { max-width: 860px; margin: 0 auto; padding: 28px 40px 64px; }
   background: var(--side); border-right: 1px solid var(--line);
   padding: 18px 12px 16px; display: flex; flex-direction: column;
 }
-.sidebar .brand { display: block; padding: 2px 10px 14px; }
+.side-top { display: flex; align-items: center; justify-content: space-between; padding: 0 4px 12px 10px; }
+.icon-btn {
+  width: 32px; height: 32px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center;
+  font-size: 24px; font-weight: 300; line-height: 1; text-decoration: none; color: var(--text);
+}
+.icon-btn:hover { background: color-mix(in srgb, var(--text) 8%, transparent); }
+.page-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 4px 0 18px; }
+.page-head .page-title { margin: 0; }
+.add-form .grid { gap: 14px; }
+.add-form input[name="title"] { font-size: 18px; padding: 10px 12px; }
+.add-form .toolbar { margin-top: 18px; }
 .brand { font-weight: 700; font-size: 19px; letter-spacing: -.01em; text-decoration: none; }
 .side-group { display: flex; flex-direction: column; gap: 1px; }
 .side-h { font-size: 13px; font-weight: 600; color: var(--muted); margin: 22px 10px 6px; }
@@ -162,16 +172,11 @@ input, select, textarea {
 input:focus, select:focus, textarea:focus { outline: 2px solid color-mix(in srgb, var(--sel-line) 55%, transparent); outline-offset: 0; border-color: var(--sel-line); }
 textarea { resize: vertical; }
 .add-main { display: flex; gap: 8px; margin-top: 8px; }
-.card.add { padding: 10px 12px; background: var(--chip); border-color: transparent; }
-.card.add .add-main { margin-top: 0; }
-.card.add .add-main input { background: transparent; border-color: transparent; font-size: 17px; padding-left: 6px; }
-.card.add .add-main input:focus { outline: none; }
-.card.add summary { font-size: 14px; padding-left: 6px; }
 .add-main input { flex: 1; }
-.add details { margin-top: 4px; }
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .grid label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
 .grid .wide { grid-column: 1 / -1; }
+.grid label :is(input, select, textarea) { font-size: 16px; color: var(--text); }
 
 .btn {
   padding: 8px 15px; border-radius: 10px; border: 1px solid var(--line);

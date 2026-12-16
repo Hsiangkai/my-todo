@@ -970,3 +970,44 @@ def test_task_row_shows_due_label_and_focus_star(client, conn):
     html = client.get("/todo/").get_data(as_text=True)
     assert '<span class="when">Today</span>' in html
     assert 'class="star"' in html
+
+
+# --- add-task page ------------------------------------------------------------
+
+def test_task_list_has_no_inline_add_form(client):
+    html = client.get("/todo/").get_data(as_text=True)
+    assert 'action="/todo/add"' not in html
+    assert 'href="/todo/add' in html
+
+
+def test_add_page_shows_all_fields(client):
+    html = client.get("/todo/add").get_data(as_text=True)
+    assert 'action="/todo/add"' in html
+    for name in ("title", "project_id", "priority", "due_date", "recur",
+                 "task_type", "est_minutes", "url", "notes"):
+        assert f'name="{name}"' in html, name
+    assert "<details" not in html[html.index("<main>"):]
+
+
+def test_add_page_preselects_project_and_returns_to_list(client, conn):
+    p = create_project(conn, "Home")
+    html = client.get(f"/todo/add?project={p.id}&next=/todo/?project={p.id}").get_data(as_text=True)
+    assert f'<option value="{p.id}" selected>' in html
+    assert f'name="next" value="/todo/?project={p.id}"' in html
+
+
+def test_task_list_add_link_carries_project(client, conn):
+    p = create_project(conn, "Home")
+    html = client.get(f"/todo/?project={p.id}").get_data(as_text=True)
+    assert f'href="/todo/add?project={p.id}' in html
+
+
+def test_add_another_returns_to_add_page(client, conn):
+    p = create_project(conn, "Home")
+    r = client.post("/todo/add", data={"title": "One", "project_id": str(p.id),
+                                       "next": "/todo/", "again": "1"})
+    assert r.status_code == 302
+    loc = r.headers["Location"]
+    assert loc.startswith("/todo/add?") and f"project={p.id}" in loc and "added=1" in loc
+    html = client.get(loc).get_data(as_text=True)
+    assert "Added" in html and "One" in html

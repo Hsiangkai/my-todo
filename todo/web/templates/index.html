@@ -1,37 +1,10 @@
 {% extends "base.html" %}
 {% from "_macros.html" import task_row, project_select, priority_select with context %}
 {% block content %}
-<h1 class="page-title">{{ pmap.get(project_filter, 'Tasks') if project_filter else 'Tasks' }}</h1>
-
-<form class="card add" method="post" action="{{ url_for('todo.add_task') }}">
-  <input type="hidden" name="next" value="{{ current_path }}">
-  <div class="add-main">
-    <input name="title" placeholder="Add a task..." required autocomplete="off">
-    <button class="btn primary">Add</button>
-  </div>
-  <details>
-    <summary>More options</summary>
-    <div class="grid">
-      <label>Project {{ project_select(projects, project_filter) }}</label>
-      <label>Priority {{ priority_select() }}</label>
-      <label>Due <input type="date" name="due_date"></label>
-      <label>Repeat
-        <select name="recur">
-          <option value="">never</option>
-          <option value="daily">daily</option>
-          <option value="weekly">weekly</option>
-        </select>
-      </label>
-      <label>Type
-        <input name="task_type" list="task-types" placeholder="read, video, ...">
-      </label>
-      <label>Minutes <input type="number" name="est_minutes" min="1" max="1440" inputmode="numeric"></label>
-      <datalist id="task-types">{% for k in type_options %}<option value="{{ k }}">{% endfor %}</datalist>
-      <label class="wide">Link <input type="url" name="url" placeholder="https://..."></label>
-      <label class="wide">Notes (Markdown) <textarea name="notes" rows="2"></textarea></label>
-    </div>
-  </details>
-</form>
+<div class="page-head">
+  <h1 class="page-title">{{ pmap.get(project_filter, 'Tasks') if project_filter else 'Tasks' }}</h1>
+  <a class="btn primary" href="{{ url_for('todo.add_task', project=project_filter, next=current_path) }}">+ Add task</a>
+</div>
 
 <form method="get" action="{{ url_for('todo.index') }}" class="search" role="search">
   <input type="search" name="q" value="{{ q }}" placeholder="Search tasks, notes, links..." aria-label="Search tasks">

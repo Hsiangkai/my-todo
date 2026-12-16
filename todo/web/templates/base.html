@@ -28,7 +28,10 @@
 {% set cur_project = request.args.get('project') if on_index else None %}
 <div class="app">
   <aside class="sidebar" id="sidebar">
-    <a class="brand" href="{{ url_for('todo.index') }}">Todo</a>
+    <div class="side-top">
+      <a class="brand" href="{{ url_for('todo.index') }}">Todo</a>
+      <a class="icon-btn" href="{{ url_for('todo.add_task', next=current_path) }}" title="Add task" aria-label="Add task">+</a>
+    </div>
     <nav class="side-group" aria-label="Lists">
       <a class="side-item{{ ' on' if on_index and not cur_project }}" href="{{ url_for('todo.index') }}" data-side="tasks">{{ icon('tasks') }}<span class="side-label">Tasks</span>{{ counts(sb.total, sb.total_late) }}</a>
       <a class="side-item{{ ' on' if endpoint == 'todo.calendar_page' }}" href="{{ url_for('todo.calendar_page') }}" data-side="today"><span class="cal-icon">{{ sb.today_date.day }}</span><span class="side-label">Today</span>{{ counts(sb.today, sb.today_late) }}</a>
@@ -59,6 +62,7 @@
     <header class="topbar">
       <button type="button" class="menu-btn" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
       <a class="brand" href="{{ url_for('todo.index') }}">Todo</a>
+      <a class="icon-btn" href="{{ url_for('todo.add_task', next=current_path) }}" title="Add task" aria-label="Add task">+</a>
       <nav>
         <a href="{{ url_for('todo.index') }}">Tasks</a>
         <a href="{{ url_for('todo.calendar_page') }}">Calendar</a>
