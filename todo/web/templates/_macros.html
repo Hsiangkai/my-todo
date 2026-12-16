@@ -22,15 +22,12 @@
       {% if t.url %}<a class="ext" href="{{ t.url }}" target="_blank" rel="noopener noreferrer" title="{{ t.url }}">{{ url_host(t.url) }} &#8599;</a>{% endif %}
       <div class="meta">
         <span class="id">#{{ t.id }}</span>
+        {% if show_project and t.project_id %}<span class="proj c{{ sidebar().colors.get(t.project_id, 0) }}">{{ pmap.get(t.project_id, '') }}</span>{% endif %}
         {% set prog = progress(t.id) %}{% if prog %}<span class="progress{{ ' complete' if prog[0] == prog[1] }}">{{ prog[0] }}/{{ prog[1] }} done</span>{% endif %}
-        {% if t.focused %}<span class="tag focus">focus</span>{% endif %}
         {% if t.task_type %}<span class="tag kind">{{ t.task_type }}</span>{% endif %}
         {% if t.est_minutes %}<span class="mins">{{ t.est_minutes }} min</span>{% endif %}
         {% if t.recur_pattern %}<span class="tag">{{ t.recur_pattern }}</span>{% endif %}
-        {% if due %}<span class="due">due {{ due }}</span>{% endif %}
-        {% if overdue %}<span class="tag overdue">overdue</span>{% endif %}
         {% if parent_titles and t.parent_id in parent_titles %}<span class="parent">in {{ parent_titles[t.parent_id] }}</span>{% endif %}
-        {% if show_project and t.project_id %}<span class="proj">{{ pmap.get(t.project_id, '') }}</span>{% endif %}
       </div>
     </div>
     <div class="actions">
@@ -39,6 +36,10 @@
         {{ action('todo.focus', 'Unfocus' if t.focused else 'Focus', t.id, 'ghost') }}
         {{ action('todo.start', 'Start', t.id, 'ghost') }}
       {% endif %}
+    </div>
+    <div class="aside">
+      {% if due %}<span class="due" title="due {{ due }}{{ ' (overdue)' if overdue }}"><span class="when">{{ due_label(due) }}</span></span>{% endif %}
+      {% if t.focused %}<span class="star" title="Focus" aria-label="Focus">&#9733;</span>{% endif %}
     </div>
   </div>
   {% if children and depth < 6 %}

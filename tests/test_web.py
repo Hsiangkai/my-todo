@@ -893,3 +893,80 @@ def test_calendar_page_defaults_and_bad_input(client):
 
 def test_nav_links_to_calendar(client):
     assert 'href="/todo/calendar"' in client.get("/todo/").get_data(as_text=True)
+
+
+# --- sidebar ------------------------------------------------------------------
+
+def test_sidebar_on_every_page(client):
+    for path in ("/todo/", "/todo/calendar", "/todo/history", "/todo/stats", "/todo/reports"):
+        assert 'class="sidebar"' in client.get(path).get_data(as_text=True), path
+
+
+def test_sidebar_project_counts(client, conn):
+    from datetime import date, timedelta
+    p = create_project(conn, "Home")
+    create_task(conn, title="A", project_id=p.id)
+    create_task(conn, title="B", project_id=p.id,
+                due_date=(date.today() - timedelta(days=2)).isoformat())
+    done = create_task(conn, title="C", project_id=p.id)
+    conn.execute("UPDATE tasks SET status='done' WHERE id=?", (done.id,))
+    conn.commit()
+    html = client.get("/todo/").get_data(as_text=True)
+    item = html[html.index(f'href="/todo/?project={p.id}"'):]
+    item = item[:item.index("</a>")]
+    assert "Home" in item
+    assert 'class="side-late">1<' in item
+    assert 'class="side-count">2<' in item
+
+
+def test_sidebar_today_and_focus_counts(client, conn):
+    from datetime import date, timedelta
+    create_task(conn, title="Late", due_date=(date.today() - timedelta(days=1)).isoformat())
+    create_task(conn, title="Now", due_date=date.today().isoformat())
+    toggle_focus(conn, 2)
+    html = client.get("/todo/history").get_data(as_text=True)
+    today = html[html.index('data-side="today"'):]
+    today = today[:today.index("</a>")]
+    assert 'class="side-late">1<' in today and 'class="side-count">2<' in today
+    assert f'class="cal-icon">{date.today().day}<' in today
+    focus = html[html.index('data-side="focus"'):]
+    assert 'class="side-count">1<' in focus[:focus.index("</a>")]
+
+
+def test_sidebar_marks_current_page(client):
+    html = client.get("/todo/stats").get_data(as_text=True)
+    assert 'class="side-item on" href="/todo/stats"' in html
+
+
+def test_sidebar_mini_calendar(client):
+    from datetime import date
+    html = client.get("/todo/").get_data(as_text=True)
+    assert html.count('class="mini-day') == 42
+    t = date.today().isoformat()
+    assert f'class="mini-day today" href="/todo/calendar?date={t}"' in html
+
+
+def test_menu_button_for_small_screens(client):
+    assert 'class="menu-btn"' in client.get("/todo/").get_data(as_text=True)
+
+
+def test_due_label():
+    from datetime import date
+    from todo.web import _due_label
+    today = date(2026, 12, 16)  # Wednesday
+    assert _due_label("2026-12-16", today) == "Today"
+    assert _due_label("2026-12-17", today) == "Tomorrow"
+    assert _due_label("2026-12-15", today) == "Yesterday"
+    assert _due_label("2026-12-06", today) == "10 days ago"
+    assert _due_label("2026-12-21", today) == "Mon"
+    assert _due_label("2026-12-23", today) == "23 Dec"
+    assert _due_label("2027-01-05", today) == "5 Jan 2027"
+
+
+def test_task_row_shows_due_label_and_focus_star(client, conn):
+    from datetime import date
+    create_task(conn, title="Now", due_date=date.today().isoformat())
+    toggle_focus(conn, 1)
+    html = client.get("/todo/").get_data(as_text=True)
+    assert '<span class="when">Today</span>' in html
+    assert 'class="star"' in html

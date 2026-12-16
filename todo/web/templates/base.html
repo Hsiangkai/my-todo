@@ -17,31 +17,71 @@
   <script defer src="{{ url_for('todo.static_file', name='app.js') }}?v={{ static_v }}"></script>
 </head>
 <body>
-  <header class="topbar">
+{% set sb = sidebar() %}
+{% macro counts(n, late=0) -%}
+{% if late %}<span class="side-late">{{ late }}</span><span class="side-sep">|</span>{% endif %}{% if n %}<span class="side-count">{{ n }}</span>{% endif %}
+{%- endmacro %}
+{% macro icon(name) -%}
+<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">{% if name == 'tasks' %}<path d="M4 13l3-8h10l3 8v6H4z M4 13h5l1 2h4l1-2h5"/>{% elif name == 'star' %}<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>{% elif name == 'history' %}<circle cx="12" cy="12" r="8.5"/><path d="M8 12.5l2.7 2.7L16.5 9"/>{% elif name == 'reports' %}<path d="M6 3h9l4 4v14H6z M14 3v5h5 M9 13h7 M9 17h5"/>{% elif name == 'stats' %}<path d="M5 20V11 M10 20V5 M15 20v-7 M20 20V8"/>{% endif %}</svg>
+{%- endmacro %}
+{% set on_index = endpoint == 'todo.index' %}
+{% set cur_project = request.args.get('project') if on_index else None %}
+<div class="app">
+  <aside class="sidebar" id="sidebar">
     <a class="brand" href="{{ url_for('todo.index') }}">Todo</a>
-    <nav>
-      <a href="{{ url_for('todo.index') }}">Tasks</a>
-      <a href="{{ url_for('todo.calendar_page') }}">Calendar</a>
-      <a href="{{ url_for('todo.history_page') }}">History</a>
-      <a href="{{ url_for('todo.reports_page') }}">Reports</a>
-      <a href="{{ url_for('todo.stats') }}">Stats</a>
+    <nav class="side-group" aria-label="Lists">
+      <a class="side-item{{ ' on' if on_index and not cur_project }}" href="{{ url_for('todo.index') }}" data-side="tasks">{{ icon('tasks') }}<span class="side-label">Tasks</span>{{ counts(sb.total, sb.total_late) }}</a>
+      <a class="side-item{{ ' on' if endpoint == 'todo.calendar_page' }}" href="{{ url_for('todo.calendar_page') }}" data-side="today"><span class="cal-icon">{{ sb.today_date.day }}</span><span class="side-label">Today</span>{{ counts(sb.today, sb.today_late) }}</a>
+      <a class="side-item" href="{{ url_for('todo.index') }}#focus" data-side="focus">{{ icon('star') }}<span class="side-label">Focus</span>{{ counts(sb.focus) }}</a>
+      <a class="side-item{{ ' on' if endpoint == 'todo.history_page' }}" href="{{ url_for('todo.history_page') }}" data-side="history">{{ icon('history') }}<span class="side-label">History</span></a>
+      <a class="side-item{{ ' on' if endpoint in ('todo.reports_page', 'todo.report_page', 'todo.report_current') }}" href="{{ url_for('todo.reports_page') }}" data-side="reports">{{ icon('reports') }}<span class="side-label">Reports</span></a>
+      <a class="side-item{{ ' on' if endpoint == 'todo.stats' }}" href="{{ url_for('todo.stats') }}" data-side="stats">{{ icon('stats') }}<span class="side-label">Stats</span></a>
     </nav>
-  </header>
+    {% if sb.projects %}
+    <h3 class="side-h">Projects</h3>
+    <nav class="side-group" aria-label="Projects">
+      {% for p, color, n, late in sb.projects %}
+      <a class="side-item proj-item c{{ color }}{{ ' on' if cur_project == p.id|string }}" href="{{ url_for('todo.index', project=p.id) }}"><span class="side-label">{{ p.name }}</span>{{ counts(n, late) }}</a>
+      {% endfor %}
+    </nav>
+    {% endif %}
+    <section class="mini-cal" aria-label="Calendar">
+      <a class="mini-head" href="{{ url_for('todo.calendar_page') }}">{{ sb.month.strftime("%B %Y") }}</a>
+      <div class="mini-grid">
+        {% for wd in ["M", "T", "W", "T", "F", "S", "S"] %}<span class="mini-wd">{{ wd }}</span>{% endfor %}
+        {% for d in sb.days %}<a class="mini-day{{ ' out' if d.month != sb.month.month }}{{ ' today' if d == sb.today_date }}" href="{{ url_for('todo.calendar_page', date=d.isoformat()) }}">{{ d.day }}</a>{% endfor %}
+      </div>
+    </section>
+  </aside>
+  <div class="scrim" data-close-menu></div>
 
-  {% if timer %}
-  <div class="timer-bar">
-    <span class="dot"></span>
-    <a href="{{ url_for('todo.task_detail', task_id=timer.task_id) }}">{{ timer.task_title }}</a>
-    <span class="elapsed" data-elapsed="{{ timer.duration_s }}">{{ fmt_duration(timer.duration_s) }}</span>
-    <form method="post" action="{{ url_for('todo.stop') }}">
-      <input type="hidden" name="next" value="{{ current_path }}">
-      <button class="btn small">Stop</button>
-    </form>
+  <div class="pane">
+    <header class="topbar">
+      <button type="button" class="menu-btn" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
+      <a class="brand" href="{{ url_for('todo.index') }}">Todo</a>
+      <nav>
+        <a href="{{ url_for('todo.index') }}">Tasks</a>
+        <a href="{{ url_for('todo.calendar_page') }}">Calendar</a>
+        <a href="{{ url_for('todo.history_page') }}">History</a>
+      </nav>
+    </header>
+
+    {% if timer %}
+    <div class="timer-bar">
+      <span class="dot"></span>
+      <a href="{{ url_for('todo.task_detail', task_id=timer.task_id) }}">{{ timer.task_title }}</a>
+      <span class="elapsed" data-elapsed="{{ timer.duration_s }}">{{ fmt_duration(timer.duration_s) }}</span>
+      <form method="post" action="{{ url_for('todo.stop') }}">
+        <input type="hidden" name="next" value="{{ current_path }}">
+        <button class="btn small">Stop</button>
+      </form>
+    </div>
+    {% endif %}
+
+    <main>
+      {% block content %}{% endblock %}
+    </main>
   </div>
-  {% endif %}
-
-  <main>
-    {% block content %}{% endblock %}
-  </main>
+</div>
 </body>
 </html>

@@ -167,6 +167,24 @@ def _due_info(task: Task) -> tuple[Optional[str], bool]:
     return due, date.fromisoformat(due) < date.today()
 
 
+def _due_label(due: str, today: Optional[date] = None) -> str:
+    """Short, relative due date for task rows: 'Today', '3 days ago', 'Fri', '18 Dec'."""
+    today = today or date.today()
+    d = date.fromisoformat(due)
+    days = (d - today).days
+    if days == 0:
+        return "Today"
+    if days == 1:
+        return "Tomorrow"
+    if days == -1:
+        return "Yesterday"
+    if days < 0:
+        return f"{-days} days ago"
+    if days < 7:
+        return d.strftime("%a")
+    return f"{d.day} {d.strftime('%b')}" + ("" if d.year == today.year else f" {d.year}")
+
+
 def _static_version() -> str:
     data = (STATIC_DIR / "style.css").read_bytes() + (STATIC_DIR / "app.js").read_bytes()
     return hashlib.sha1(data).hexdigest()[:10]
@@ -203,13 +221,59 @@ def _subtask_progress(task_id: int) -> Optional[tuple[int, int]]:
     return g.progress.get(task_id)
 
 
+PROJECT_COLORS = 8  # .c0 ... .c7 in style.css
+
+
+def _sidebar() -> dict:
+    """Counts and mini calendar for the sidebar on every page (one set of
+    queries per request). Counts are pending tasks at any depth; 'late'
+    is the overdue subset."""
+    from datetime import timedelta
+    from ..agenda import agenda_between
+
+    if "sidebar" in g:
+        return g.sidebar
+    conn = get_db()
+    today = date.today()
+    late_sql = ("(recur_pattern IS NOT NULL AND period_end < :t) OR "
+                "(recur_pattern IS NULL AND due_date < :t)")
+    per_project = {
+        r[0]: (r[1], r[2]) for r in conn.execute(
+            f"SELECT project_id, COUNT(*), SUM({late_sql}) FROM tasks "
+            "WHERE status = 'pending' GROUP BY project_id", {"t": today.isoformat()})
+    }
+    todays = agenda_between(conn, today, today + timedelta(1), today).get(today, [])
+    first = today.replace(day=1)
+    grid_start = first - timedelta(days=first.weekday())
+    # Colour by id so it survives reordering.
+    projects = [(p, p.id % PROJECT_COLORS, *per_project.get(p.id, (0, 0)))
+                for p in list_projects_ordered(conn)]
+    g.sidebar = {
+        "total": sum(n for n, _ in per_project.values()),
+        "total_late": sum(late or 0 for _, late in per_project.values()),
+        "today": len(todays),
+        "today_late": sum(e.overdue for e in todays),
+        "focus": conn.execute("SELECT COUNT(*) FROM tasks WHERE status = 'pending' "
+                              "AND focused = 1").fetchone()[0],
+        "projects": projects,
+        "colors": {p.id: color for p, color, *_ in projects},
+        "today_date": today,
+        "month": first,
+        "days": [grid_start + timedelta(d) for d in range(42)],
+    }
+    return g.sidebar
+
+
 @bp.app_context_processor
 def _inject():
     return {
+        "sidebar": _sidebar,
+        "endpoint": request.endpoint if request else None,
         "progress": _subtask_progress,
         "markdown": render_markdown,
         "url_host": _url_host,
         "due_info": _due_info,
+        "due_label": _due_label,
         "fmt_duration": format_duration,
         "static_v": current_app.config["STATIC_VERSION"],
         "current_path": request.full_path.rstrip("?") if request else PREFIX + "/",

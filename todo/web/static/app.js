@@ -106,3 +106,17 @@ document.addEventListener("change", (e) => {
 
 // Show the most recent weeks of the heatmap when it overflows (phones).
 document.querySelectorAll(".heatmap").forEach((el) => { el.scrollLeft = el.scrollWidth; });
+
+// Small screens: the menu button slides the sidebar in as a drawer;
+// tapping outside it or pressing Escape closes it.
+(function menuDrawer() {
+  const btn = document.querySelector(".menu-btn");
+  if (!btn) return;
+  const set = (open) => {
+    document.body.classList.toggle("menu-open", open);
+    btn.setAttribute("aria-expanded", String(open));
+  };
+  btn.addEventListener("click", () => set(!document.body.classList.contains("menu-open")));
+  document.querySelector("[data-close-menu]")?.addEventListener("click", () => set(false));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") set(false); });
+})();

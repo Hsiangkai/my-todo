@@ -371,6 +371,12 @@ A Flask app mounted under `/todo`, so the same paths work behind a reverse proxy
 that does not strip the prefix. It reads and writes the same
 database as the CLI and TUI:
 
+- Sidebar (a drawer behind the menu button on phones): Tasks, Today and Focus with
+  pending counts (overdue in red, e.g. `1 | 13`), History/Reports/Stats, projects with
+  colour bars and counts, and a mini month calendar linking to each day
+- Task rows show the due date on the right as Today / Tomorrow / weekday / `3 days ago`
+  (overdue tasks in red) and a star for Focus; row actions appear on hover (always
+  shown on touch screens)
 - Task list grouped by project, with sub-tasks nested, a Focus section
   (tasks due by tomorrow are added to it automatically),
   pending/done/all and project filters, plus a High priority toggle that lists

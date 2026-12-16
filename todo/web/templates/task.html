@@ -15,7 +15,7 @@
     <span class="id">#{{ task.id }}</span>
     <span class="tag">{{ task.status }}</span>
     {% if task.focused %}<span class="tag focus">focus</span>{% endif %}
-    {% if task.project_id %}<span class="proj">{{ pmap.get(task.project_id, '') }}</span>{% endif %}
+    {% if task.project_id %}<span class="proj c{{ sidebar().colors.get(task.project_id, 0) }}">{{ pmap.get(task.project_id, '') }}</span>{% endif %}
     {% if task.task_type %}<span class="tag kind">{{ task.task_type }}</span>{% endif %}
     {% if task.est_minutes %}<span class="mins">{{ task.est_minutes }} min</span>{% endif %}
     {% if task.recur_pattern %}<span class="tag">{{ task.recur_pattern }}: {{ task.period_start }} to {{ task.period_end }}</span>{% endif %}
