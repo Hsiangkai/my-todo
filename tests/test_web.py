@@ -852,3 +852,44 @@ def test_generate_report_from_web(client, conn):
     conn.commit()
     client.post("/todo/reports/generate", data={"month": "2026-10", "force": "1"})
     assert get_report(conn, "2026-10")["data"]["summary"]["done"] == 2
+
+
+# --- calendar page ------------------------------------------------------------
+
+def test_calendar_page_month_grid_and_selected_day(client, conn):
+    create_task(conn, title="Dentist", due_date="2026-03-20")
+    html = client.get("/todo/calendar?date=2026-03-20").get_data(as_text=True)
+    assert "March 2026" in html
+    # Mon-first grid: 1 Mar 2026 is a Sunday -> grid starts Mon 23 Feb, 6 weeks.
+    assert html.count('class="cal-day') == 42
+    assert "date=2026-02-23" in html
+    assert "Fri 20 Mar 2026" in html
+    assert "Dentist" in html
+
+
+def test_calendar_page_day_without_tasks(client, conn):
+    create_task(conn, title="Dentist", due_date="2026-03-20")
+    html = client.get("/todo/calendar?date=2026-03-21").get_data(as_text=True)
+    assert "Dentist" not in html
+    assert "Nothing scheduled" in html
+
+
+def test_calendar_page_shows_completed_on_day(client, conn):
+    create_task(conn, title="Shipped it")
+    _mark_done_at(conn, 1, "2026-03-20 12:00:00")
+    html = client.get("/todo/calendar?date=2026-03-20").get_data(as_text=True)
+    assert "Shipped it" in html
+
+
+def test_calendar_page_month_navigation(client):
+    html = client.get("/todo/calendar?date=2026-03-31").get_data(as_text=True)
+    assert "date=2026-02-28" in html and "date=2026-04-30" in html
+
+
+def test_calendar_page_defaults_and_bad_input(client):
+    assert client.get("/todo/calendar").status_code == 200
+    assert client.get("/todo/calendar?date=soon").status_code == 400
+
+
+def test_nav_links_to_calendar(client):
+    assert 'href="/todo/calendar"' in client.get("/todo/").get_data(as_text=True)

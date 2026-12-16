@@ -391,6 +391,41 @@ def history_page():
     )
 
 
+@bp.route("/calendar")
+def calendar_page():
+    from datetime import timedelta
+    from ..agenda import agenda_between
+    from ..history import completed_between, shift_ref
+
+    conn = get_db()
+    today = date.today()
+    sel = date.fromisoformat(_opt_date(request.args.get("date")) or today.isoformat())
+    project_filter = _opt_int(request.args.get("project"))
+
+    # Six Monday-first weeks around the selected day's month.
+    first = sel.replace(day=1)
+    grid_start = first - timedelta(days=first.weekday())
+    days = [grid_start + timedelta(d) for d in range(42)]
+    agenda = agenda_between(conn, grid_start, days[-1] + timedelta(1), today, project_filter)
+    done = sorted(completed_between(conn, sel, sel + timedelta(1), project_filter),
+                  key=lambda i: i.when)
+
+    projects = list_projects_ordered(conn)
+
+    def link(**kw) -> str:
+        args = {"date": sel.isoformat(), "project": project_filter, **kw}
+        return url_for("todo.calendar_page", **{k: v for k, v in args.items() if v is not None})
+
+    return render_template(
+        "calendar.html", sel=sel, today=today, first=first, days=days, agenda=agenda,
+        entries=agenda.get(sel, []), done=done, link=link,
+        prev_url=link(date=shift_ref("month", sel, -1).isoformat()),
+        next_url=link(date=shift_ref("month", sel, 1).isoformat()),
+        projects=projects, pmap={p.id: p.name for p in projects},
+        project_filter=project_filter, timer=get_active_timer(conn),
+    )
+
+
 _PERIOD_RE = __import__("re").compile(r"\d{4}-\d{2}")
 
 

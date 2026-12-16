@@ -390,6 +390,10 @@ database as the CLI and TUI:
 - Task page: notes rendered as Markdown (headings, lists, `- [ ]` checklists,
   tables, links; bare URLs become links; raw HTML is shown as text), sub-tasks,
   edit, delete, time logged and sessions
+- Calendar (`/todo/calendar`): a month grid with a count of what's scheduled on each
+  day (red when something is overdue); pick a day to see its tasks and what you
+  completed then. Tasks sit on their due date; repeating tasks on every day of their
+  current and future periods; overdue tasks are also listed today. Project filter
 - History: what was completed per day/week/month/year, with a bar chart
 - Reports: archived monthly reports with charts and Markdown download
 - Stats: achievements, streaks, quality, backlog and time metrics, a 26-week

@@ -47,6 +47,7 @@ main { max-width: 760px; margin: 0 auto; padding: 12px 16px 48px; }
 .brand { font-weight: 700; font-size: 18px; text-decoration: none; }
 .topbar nav a { margin-left: 16px; color: var(--muted); text-decoration: none; }
 .topbar nav a:hover { color: var(--text); }
+@media (max-width: 420px) { .topbar nav { white-space: nowrap; } .topbar nav a { margin-left: 8px; font-size: 14px; } }
 
 .timer-bar {
   position: sticky; top: 0; z-index: 5;
@@ -335,3 +336,17 @@ dl.kv dd { margin: 0; overflow-wrap: anywhere; }
 .more-links { text-align: center; font-size: 13px; margin: 12px 0 0; }
 .more-links a { color: var(--muted); }
 a.btn { text-decoration: none; display: inline-block; }
+
+/* Calendar page */
+.cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cal-wd { font-size: 11px; color: var(--muted); text-align: center; padding-bottom: 2px; }
+.cal-day { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 48px; padding: 4px 0;
+           border-radius: 8px; text-decoration: none; color: var(--text); border: 1px solid transparent; }
+.cal-day:hover { background: var(--chip); }
+.cal-day.out { color: var(--muted); opacity: .6; }
+.cal-day.today .cal-n { color: var(--accent); font-weight: 700; }
+.cal-day.sel { border-color: var(--accent); background: var(--chip); }
+.cal-n { font-size: 14px; font-variant-numeric: tabular-nums; }
+.cal-c { font-size: 11px; min-width: 18px; padding: 0 5px; border-radius: 9px; text-align: center;
+         background: var(--accent); color: var(--accent-text); font-variant-numeric: tabular-nums; }
+.cal-c.late { background: var(--danger); }

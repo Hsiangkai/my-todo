@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% from "_macros.html" import task_row with context %}
+{% block title %}Calendar - Todo{% endblock %}
+{% block content %}
+<div class="filters">
+  <form method="get" class="proj-filter">
+    <input type="hidden" name="date" value="{{ sel.isoformat() }}">
+    <select name="project" data-autosubmit aria-label="Project">
+      <option value="">All projects</option>
+      {% for p in projects %}<option value="{{ p.id }}" {% if p.id == project_filter %}selected{% endif %}>{{ p.name }}</option>{% endfor %}
+    </select>
+  </form>
+</div>
+
+<div class="period-nav">
+  <a class="btn small" href="{{ prev_url }}" aria-label="Previous month">&lsaquo;</a>
+  <h1>{{ first.strftime("%B %Y") }}</h1>
+  <a class="btn small" href="{{ next_url }}" aria-label="Next month">&rsaquo;</a>
+  {% if sel != today %}<a class="btn small ghost" href="{{ link(date=None) }}">Today</a>{% endif %}
+</div>
+
+<section class="card">
+  <div class="cal">
+    {% for wd in ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] %}<span class="cal-wd">{{ wd }}</span>{% endfor %}
+    {% for d in days %}
+    {% set es = agenda.get(d, []) %}{% set late = es | selectattr("overdue") | list %}
+    <a class="cal-day{{ ' out' if d.month != first.month }}{{ ' today' if d == today }}{{ ' sel' if d == sel }}"
+       href="{{ link(date=d.isoformat()) }}" title="{{ es|length }} to do"{% if d == sel %} aria-current="date"{% endif %}>
+      <span class="cal-n">{{ d.day }}</span>
+      {% if es %}<span class="cal-c{{ ' late' if late }}">{{ es|length }}</span>{% endif %}
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="card">
+  <h2>{{ sel.strftime("%a %-d %b %Y") }}</h2>
+  {% if entries %}
+  <ul class="tasks">
+    {% for e in entries %}{{ task_row(e.task, pmap, None, True) }}{% endfor %}
+  </ul>
+  {% else %}
+  <p class="empty">Nothing scheduled.</p>
+  {% endif %}
+</section>
+
+{% if done %}
+<section class="card">
+  <h2>Completed</h2>
+  <ul class="tasks done-list">
+    {% for i in done %}
+    <li class="task done">
+      <div class="row">
+        <span class="time">{{ i.when.strftime("%H:%M") }}</span>
+        <div class="body">
+          {% if i.task_id %}<a class="title" href="{{ url_for('todo.task_detail', task_id=i.task_id) }}">{{ i.title }}</a>{% else %}<span class="title">{{ i.title }}</span>{% endif %}
+          <div class="meta">
+            {% if i.project %}<span class="proj">{{ i.project }}</span>{% endif %}
+            {% if i.kind == 'recurrent' %}<span class="tag">recurrent</span>{% endif %}
+            {% if i.time_s %}<span class="mins">{{ fmt_duration(i.time_s) }}</span>{% endif %}
+          </div>
+        </div>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}
