@@ -112,6 +112,13 @@ CREATE TABLE IF NOT EXISTS reports (
     generated_at TEXT NOT NULL,
     UNIQUE(kind, period)
 );
+
+-- Daily plans: Claude's suggested tasks for a day (JSON), see plan.py.
+CREATE TABLE IF NOT EXISTS day_plans (
+    day          TEXT PRIMARY KEY,           -- 'YYYY-MM-DD' (local)
+    data         TEXT NOT NULL,
+    generated_at TEXT NOT NULL
+);
 """
 
 
