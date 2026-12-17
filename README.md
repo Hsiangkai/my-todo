@@ -386,8 +386,8 @@ database as the CLI and TUI:
 - Reorder project groups by dragging the grip (≡) on their header (mouse or touch),
   or focus the grip and press ↑/↓; the order is saved server-side for every device
 - Add tasks on their own page (`/todo/add`, the "+ Add task" button or the + in the
-  sidebar/top bar) with every field shown: project (pre-selected from the list you came
-  from), priority, due date, daily/weekly repeat, type, minutes, link, notes.
+  sidebar/top bar) with every field shown: project (pre-selected from the project you are
+  viewing, or the open task's project), priority, due date, daily/weekly repeat, type, minutes, link, notes.
   "Add and new" keeps the form open for the next one. Projects are added on the task list
 - Done/undone, focus toggle, start/stop timer (a live timer bar on every page)
 - Set priority (high/normal/low) right from each task row or the task page

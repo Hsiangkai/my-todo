@@ -26,12 +26,15 @@
 <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">{% if name == 'tasks' %}<path d="M4 13l3-8h10l3 8v6H4z M4 13h5l1 2h4l1-2h5"/>{% elif name == 'star' %}<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>{% elif name == 'history' %}<circle cx="12" cy="12" r="8.5"/><path d="M8 12.5l2.7 2.7L16.5 9"/>{% elif name == 'reports' %}<path d="M6 3h9l4 4v14H6z M14 3v5h5 M9 13h7 M9 17h5"/>{% elif name == 'stats' %}<path d="M5 20V11 M10 20V5 M15 20v-7 M20 20V8"/>{% endif %}</svg>
 {%- endmacro %}
 {% set on_index = endpoint == 'todo.index' %}
+{# New tasks default to the project being viewed (filter or the open task's). #}
+{% set add_project = project_filter if project_filter is defined and project_filter
+   else (task.project_id if task is defined and task else None) %}
 {% set cur_project = request.args.get('project') if on_index else None %}
 <div class="app">
   <aside class="sidebar" id="sidebar">
     <div class="side-top">
       <a class="brand" href="{{ url_for('todo.index') }}">Todo</a>
-      <a class="icon-btn" href="{{ url_for('todo.add_task', next=current_path) }}" title="Add task" aria-label="Add task">+</a>
+      <a class="icon-btn" href="{{ url_for('todo.add_task', project=add_project, next=current_path) }}" title="Add task" aria-label="Add task">+</a>
     </div>
     <nav class="side-group" aria-label="Lists">
       <a class="side-item{{ ' on' if on_index and not cur_project }}" href="{{ url_for('todo.index') }}" data-side="tasks">{{ icon('tasks') }}<span class="side-label">Tasks</span>{{ counts(sb.total, sb.total_late) }}</a>
@@ -63,7 +66,7 @@
     <header class="topbar">
       <button type="button" class="menu-btn" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
       <a class="brand" href="{{ url_for('todo.index') }}">Todo</a>
-      <a class="icon-btn" href="{{ url_for('todo.add_task', next=current_path) }}" title="Add task" aria-label="Add task">+</a>
+      <a class="icon-btn" href="{{ url_for('todo.add_task', project=add_project, next=current_path) }}" title="Add task" aria-label="Add task">+</a>
       <nav>
         <a href="{{ url_for('todo.index') }}">Tasks</a>
         <a href="{{ url_for('todo.calendar_page') }}">Calendar</a>

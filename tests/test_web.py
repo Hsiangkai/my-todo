@@ -1031,3 +1031,30 @@ def test_search_open_when_query_present(client):
     html = client.get("/todo/?q=fence").get_data(as_text=True)
     assert " hidden" not in _search_form(html).split(">")[0]
     assert 'aria-expanded="true"' in html
+
+
+# --- add links default to the current project ---------------------------------
+
+def _add_links(html):
+    import re
+    return re.findall(r'href="(/todo/add[^"]*)"', html)
+
+
+def test_every_add_link_carries_current_project(client, conn):
+    p = create_project(conn, "Home")
+    for path in (f"/todo/?project={p.id}", f"/todo/calendar?project={p.id}",
+                 f"/todo/history?project={p.id}"):
+        links = _add_links(client.get(path).get_data(as_text=True))
+        assert links and all(f"project={p.id}" in l for l in links), (path, links)
+
+
+def test_add_links_on_task_page_use_task_project(client, conn):
+    p = create_project(conn, "Home")
+    t = create_task(conn, title="In home", project_id=p.id)
+    links = _add_links(client.get(f"/todo/task/{t.id}").get_data(as_text=True))
+    assert links and all(f"project={p.id}" in l for l in links)
+
+
+def test_add_links_without_project(client):
+    links = _add_links(client.get("/todo/").get_data(as_text=True))
+    assert links and not any("project=" in l for l in links)
