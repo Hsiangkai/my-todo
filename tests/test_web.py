@@ -1011,3 +1011,23 @@ def test_add_another_returns_to_add_page(client, conn):
     assert loc.startswith("/todo/add?") and f"project={p.id}" in loc and "added=1" in loc
     html = client.get(loc).get_data(as_text=True)
     assert "Added" in html and "One" in html
+
+
+# --- collapsible search -------------------------------------------------------
+
+def _search_form(html):
+    start = html.index('class="search"')
+    return html[html.rindex("<form", 0, start):html.index("</form>", start)]
+
+
+def test_search_hidden_by_default_with_toggle(client):
+    html = client.get("/todo/").get_data(as_text=True)
+    assert " hidden" in _search_form(html).split(">")[0]
+    assert 'class="icon-btn search-toggle"' in html
+    assert 'aria-expanded="false"' in html
+
+
+def test_search_open_when_query_present(client):
+    html = client.get("/todo/?q=fence").get_data(as_text=True)
+    assert " hidden" not in _search_form(html).split(">")[0]
+    assert 'aria-expanded="true"' in html

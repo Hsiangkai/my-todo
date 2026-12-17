@@ -120,3 +120,25 @@ document.querySelectorAll(".heatmap").forEach((el) => { el.scrollLeft = el.scrol
   document.querySelector("[data-close-menu]")?.addEventListener("click", () => set(false));
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") set(false); });
 })();
+
+// Task list search: hidden until the magnifier (or "/") opens it. Escape
+// on an empty box closes it again.
+(function searchToggle() {
+  const btn = document.querySelector(".search-toggle");
+  const form = document.getElementById("search");
+  if (!btn || !form) return;
+  const input = form.querySelector("input[type=search]");
+  const set = (open) => {
+    form.hidden = !open;
+    btn.setAttribute("aria-expanded", String(open));
+    if (open) input.focus();
+  };
+  btn.addEventListener("click", () => set(form.hidden));
+  document.addEventListener("keydown", (e) => {
+    const typing = e.target.closest("input, textarea, select, [contenteditable]");
+    if (e.key === "/" && !typing && form.hidden) { e.preventDefault(); set(true); }
+  });
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !input.value) { set(false); btn.focus(); }
+  });
+})();

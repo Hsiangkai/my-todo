@@ -141,7 +141,8 @@ todo query guards --status pending --type code -p PyTorch -n 10
 
 Case-insensitive; results include done tasks unless `--status` says otherwise,
 pending first, with project, parent section, due date and type. The web UI has a
-search box on the Tasks page (same rules; combine it with the other filters),
+search box on the Tasks page, opened with the magnifier button or `/` (same rules;
+combine it with the other filters; it stays open while a search is active),
 and the API takes `GET /todo/api/tasks?q=...`.
 
 ### History: what got done

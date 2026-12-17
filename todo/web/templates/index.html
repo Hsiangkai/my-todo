@@ -3,10 +3,14 @@
 {% block content %}
 <div class="page-head">
   <h1 class="page-title">{{ pmap.get(project_filter, 'Tasks') if project_filter else 'Tasks' }}</h1>
-  <a class="btn primary" href="{{ url_for('todo.add_task', project=project_filter, next=current_path) }}">+ Add task</a>
+  <div class="head-actions">
+    <button type="button" class="icon-btn search-toggle" aria-controls="search" aria-expanded="{{ 'true' if q else 'false' }}"
+            title="Search (/)" aria-label="Search"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg></button>
+    <a class="btn primary" href="{{ url_for('todo.add_task', project=project_filter, next=current_path) }}">+ Add task</a>
+  </div>
 </div>
 
-<form method="get" action="{{ url_for('todo.index') }}" class="search" role="search">
+<form method="get" action="{{ url_for('todo.index') }}" class="search" role="search" id="search"{% if not q %} hidden{% endif %}>
   <input type="search" name="q" value="{{ q }}" placeholder="Search tasks, notes, links..." aria-label="Search tasks">
   {% if status != 'pending' and not q %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
   {% if q %}<a class="btn small ghost" href="{{ filter_url(q=None, status=None) }}">Clear</a>{% endif %}

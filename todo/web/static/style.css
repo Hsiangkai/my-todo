@@ -392,8 +392,14 @@ dl.kv dd { margin: 0; overflow-wrap: anywhere; }
 .down { color: var(--high); }
 @media (max-width: 560px) { dl.kv { grid-template-columns: 1fr; gap: 0; } dl.kv dd { margin-bottom: 8px; } }
 .search { display: flex; gap: 8px; margin: 12px 0 0; align-items: center; }
+.search[hidden] { display: none; }
+.search { margin: 0 0 12px; }
+.head-actions { display: flex; align-items: center; gap: 8px; }
+.search-toggle { border: 0; background: transparent; cursor: pointer; padding: 0; }
+.search-toggle .ico { width: 22px; height: 22px; stroke: var(--text); stroke-width: 1.8; }
+.search-toggle[aria-expanded="true"] { background: var(--sel); }
 .search input { flex: 1; }
-.search + .filters { margin-top: 10px; }
+.search + .filters { margin-top: 0; }
 
 /* Charts (stats page): one hue, 2px gaps, 4px rounded data ends, tooltips. */
 .chart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 0 12px; }
