@@ -529,3 +529,14 @@ def print_log(task_id: int, conn) -> None:
             dur = format_duration(s.duration_s or 0)
             print(f"      {_c(C.DIM, s.started_at[:19])}  ->  {_c(C.DIM, (s.stopped_at or '?')[:19])}  ({dur})")
         print()
+
+
+def print_plan(plan: dict) -> None:
+    """A stored daily plan (plan.py): summary, then the items in order."""
+    print(f"Plan for {plan['day']}" + (f" ({plan['model']})" if plan.get("model") else ""))
+    if plan.get("summary"):
+        print(f"  {plan['summary']}")
+    if not plan["items"]:
+        print("  (no suggestions)")
+    for n, it in enumerate(plan["items"], 1):
+        print(f"  {n}. [{it['task_id']}] {it['title']}" + (f" - {it['reason']}" if it.get("reason") else ""))

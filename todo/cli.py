@@ -396,6 +396,36 @@ def query(words, project, status, task_type, priority, limit):
     print_query_results(results, conn)
 
 
+@cli.group("plan")
+def plan_group():
+    """Daily plan: Claude's suggestions for what to finish today."""
+
+
+@plan_group.command("generate")
+@click.option("--date", "date_text", default=None, help="YYYY-MM-DD (default: today).")
+@click.option("--force", is_flag=True, help="Ask again even if the day already has a plan.")
+def plan_generate(date_text, force):
+    """Ask the local claude CLI which tasks to finish today and store the plan."""
+    from datetime import date as _date
+    from . import plan as planmod
+    from .formatting import print_plan
+    try:
+        day = _date.fromisoformat(date_text) if date_text else _date.today()
+    except ValueError:
+        click.echo(f"Error: bad --date {date_text!r}; use YYYY-MM-DD.", err=True)
+        sys.exit(1)
+    conn = _get_conn()
+    if not force and planmod.get_plan(conn, day) is not None:
+        click.echo(f"Plan for {day} already exists (use --force to ask again).")
+        return
+    try:
+        plan = planmod.generate_plan(conn, day, runner=planmod.run_claude, force=force)
+    except planmod.PlanError as e:
+        click.echo(f"Error: {e}", err=True)
+        sys.exit(1)
+    print_plan(plan)
+
+
 @cli.group("report")
 def report_group():
     """Monthly reports: generate, list and show archived snapshots."""
