@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import task_row, project_select, priority_select with context %}
+{% from "_macros.html" import task_row, project_select, priority_select, plan_card with context %}
 {% block content %}
 <div class="page-head">
   <h1 class="page-title">{{ pmap.get(project_filter, 'Tasks') if project_filter else 'Tasks' }}</h1>
@@ -49,6 +49,8 @@
     <noscript><button class="btn small">Filter</button></noscript>
   </form>
 </div>
+
+{% if day_plan %}{{ plan_card(day_plan) }}{% endif %}
 
 {% if focus %}
 <details class="card group focus-card" data-group="focus" open>

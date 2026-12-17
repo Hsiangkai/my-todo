@@ -264,6 +264,14 @@ def _sidebar() -> dict:
     return g.sidebar
 
 
+def _day_plan(day: date) -> Optional[dict]:
+    """The stored plan for ``day`` with its items resolved, or None."""
+    from ..plan import get_plan, resolve_items
+    conn = get_db()
+    plan = get_plan(conn, day)
+    return {**plan, "rows": resolve_items(conn, plan)} if plan else None
+
+
 @bp.app_context_processor
 def _inject():
     return {
@@ -370,6 +378,7 @@ def index():
 
     focus = [] if project_filter or flat or status != "pending" else list_tasks(
         conn, status="pending", parent_id=None, focused=True)
+    day_plan = None if project_filter or flat or status != "pending" else _day_plan(date.today())
 
     parent_ids = {t.parent_id for t in tops if t.parent_id}
     parent_titles = {pid: get_task(conn, pid).title for pid in parent_ids}
@@ -383,7 +392,7 @@ def index():
 
     return render_template(
         "index.html",
-        groups=ordered, children=None if flat else children, focus=focus,
+        groups=ordered, children=None if flat else children, focus=focus, day_plan=day_plan,
         projects=projects, pmap=pmap, status=status, project_filter=project_filter,
         high_only=high_only, type_filter=type_filter, max_min=max_min, flat=flat, q=q,
         type_options=sorted(set(TASK_TYPES) | set(used_types)),
@@ -482,7 +491,7 @@ def calendar_page():
 
     return render_template(
         "calendar.html", sel=sel, today=today, first=first, days=days, agenda=agenda,
-        entries=agenda.get(sel, []), done=done, link=link,
+        entries=agenda.get(sel, []), done=done, link=link, day_plan=_day_plan(sel),
         prev_url=link(date=shift_ref("month", sel, -1).isoformat()),
         next_url=link(date=shift_ref("month", sel, 1).isoformat()),
         projects=projects, pmap={p.id: p.name for p in projects},

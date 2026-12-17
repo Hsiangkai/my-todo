@@ -1058,3 +1058,46 @@ def test_add_links_on_task_page_use_task_project(client, conn):
 def test_add_links_without_project(client):
     links = _add_links(client.get("/todo/").get_data(as_text=True))
     assert links and not any("project=" in l for l in links)
+
+
+# --- daily plan card ----------------------------------------------------------
+
+def _store_plan(conn, day, items, summary="Rent first, then reading."):
+    import json
+    from todo import plan as planmod
+    inner = json.dumps({"summary": summary, "items": items})
+    planmod.generate_plan(conn, day, runner=lambda _: json.dumps({"is_error": False, "result": inner}))
+
+
+def test_plan_card_on_task_list(client, conn):
+    from datetime import date
+    a = create_task(conn, title="Pay rent")
+    b = create_task(conn, title="Read paper")
+    _store_plan(conn, date.today(), [{"task_id": a.id, "reason": "Overdue by a week"},
+                                     {"task_id": b.id, "reason": "Keeps the study plan on track"}])
+    conn.execute("UPDATE tasks SET status='done' WHERE id=?", (b.id,))
+    conn.commit()
+    html = client.get("/todo/").get_data(as_text=True)
+    card = html[html.index('class="card plan-card"'):]
+    card = card[:card.index("</section>")]
+    assert "Rent first, then reading." in card
+    assert "Overdue by a week" in card and f'href="/todo/task/{a.id}"' in card
+    assert card.index("Pay rent") < card.index("Read paper")
+    assert 'class="plan-item done"' in card
+
+
+def test_no_plan_card_without_plan_or_when_filtered(client, conn):
+    from datetime import date
+    assert "plan-card" not in client.get("/todo/").get_data(as_text=True)
+    p = create_project(conn, "Home")
+    t = create_task(conn, title="A", project_id=p.id)
+    _store_plan(conn, date.today(), [{"task_id": t.id, "reason": "r"}])
+    assert "plan-card" not in client.get(f"/todo/?project={p.id}").get_data(as_text=True)
+
+
+def test_plan_card_on_calendar_day(client, conn):
+    from datetime import date
+    t = create_task(conn, title="Pay rent")
+    _store_plan(conn, date(2026, 12, 10), [{"task_id": t.id, "reason": "r"}])
+    assert "plan-card" in client.get("/todo/calendar?date=2026-12-10").get_data(as_text=True)
+    assert "plan-card" not in client.get("/todo/calendar?date=2026-12-11").get_data(as_text=True)

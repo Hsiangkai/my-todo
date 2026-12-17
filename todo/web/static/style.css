@@ -471,3 +471,20 @@ a.btn { text-decoration: none; display: inline-block; }
 .cal-c { font-size: 11px; min-width: 18px; padding: 0 5px; border-radius: 9px; text-align: center;
          background: var(--accent); color: var(--accent-text); font-variant-numeric: tabular-nums; }
 .cal-c.late { background: var(--danger); }
+
+/* Daily plan (Claude's suggestions) */
+.plan-card { background: color-mix(in srgb, var(--sel) 45%, var(--card)); border-color: color-mix(in srgb, var(--sel-line) 30%, var(--line)); }
+.plan-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.plan-head h2 { margin: 0; }
+.plan-by { font-size: 12px; color: var(--muted); }
+.plan-summary { margin: 6px 0 4px; color: var(--text); }
+.plan-list { list-style: none; margin: 0; padding: 0; counter-reset: plan; }
+.plan-item { display: flex; align-items: flex-start; gap: 12px; padding: 9px 0; }
+.plan-item + .plan-item { background: linear-gradient(var(--line), var(--line)) no-repeat right top / calc(100% - 34px) 1px; }
+.plan-item .checkbox { margin-top: 1px; display: inline-flex; align-items: center; justify-content: center; }
+.plan-item .checkbox.on { background: var(--accent); border-color: var(--accent); }
+.plan-item .body { flex: 1; min-width: 0; }
+.plan-item .title { text-decoration: none; font-size: 16px; overflow-wrap: anywhere; }
+.plan-item .title:hover { color: var(--accent); }
+.plan-item.done .title { text-decoration: line-through; color: var(--muted); }
+.plan-item .reason { font-size: 13px; color: var(--muted); }

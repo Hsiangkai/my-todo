@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import task_row with context %}
+{% from "_macros.html" import task_row, plan_card with context %}
 {% block title %}Calendar - Todo{% endblock %}
 {% block content %}
 <div class="filters">
@@ -32,6 +32,8 @@
     {% endfor %}
   </div>
 </section>
+
+{% if day_plan %}{{ plan_card(day_plan, "Today's plan" if sel == today else "Plan") }}{% endif %}
 
 <section class="card">
   <h2>{{ sel.strftime("%a %-d %b %Y") }}</h2>

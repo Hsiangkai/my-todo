@@ -82,3 +82,36 @@
   <noscript><button class="btn small">Set</button></noscript>
 </form>
 {%- endmacro %}
+
+
+{% macro plan_card(plan, title="Today's plan") -%}
+<section class="card plan-card" id="plan">
+  <div class="plan-head">
+    <h2>{{ title }} <span class="count">{{ plan.rows | selectattr("done") | list | length }}/{{ plan.rows | length }}</span></h2>
+    <span class="plan-by" title="Generated {{ plan.generated_at }} UTC">by {{ plan.model or 'Claude' }}</span>
+  </div>
+  {% if plan.summary %}<p class="plan-summary">{{ plan.summary }}</p>{% endif %}
+  {% if plan.rows %}
+  <ol class="plan-list">
+    {% for it in plan.rows %}
+    <li class="plan-item{{ ' done' if it.done }}">
+      {% if it.task and it.task.status == 'pending' %}
+      <form method="post" class="inline check" action="{{ url_for('todo.done', task_id=it.task.id) }}">
+        <input type="hidden" name="next" value="{{ current_path }}">
+        <button class="checkbox" title="Mark done" aria-label="Mark done"></button>
+      </form>
+      {% else %}
+      <span class="checkbox{{ ' on' if it.done }}" aria-hidden="true">{% if it.done %}&#10003;{% endif %}</span>
+      {% endif %}
+      <div class="body">
+        {% if it.task %}<a class="title" href="{{ url_for('todo.task_detail', task_id=it.task.id) }}">{{ it.title }}</a>{% else %}<span class="title">{{ it.title }}</span>{% endif %}
+        {% if it.reason %}<div class="reason">{{ it.reason }}</div>{% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ol>
+  {% else %}
+  <p class="empty">No suggestions.</p>
+  {% endif %}
+</section>
+{%- endmacro %}
