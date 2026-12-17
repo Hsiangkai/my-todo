@@ -24,6 +24,7 @@ todo/
   timelog.py        # notify_start()/notify_stop(): optional best-effort sync to an external time tracker
   stats.py          # get_overall_stats(), get_project_stats(), get_streak_stats(), get_achievement_stats()
   agenda.py         # agenda_between(): pending tasks scheduled per day (web calendar)
+  plan.py           # build_context(), run_claude(), generate_plan(), resolve_items(): daily plan via the claude CLI
   history.py        # period_bounds(), get_history(): completions per day/week/month/year (local time)
   reports.py        # build/generate_month_report(), list/get_report(): frozen monthly snapshots in `reports`
   formatting.py     # All print_*() display functions (stdlib only, no rich/colorama)
@@ -61,6 +62,7 @@ study_progress  (topic_id PK, subject_id, status, last_studied_at, session_start
                  times_studied, notes, created_at, updated_at)
 study_history   (id, topic_id, round_num, started_at, finished_at, days_spent, notes_snapshot)
 reports         (id, kind, period, data, markdown, generated_at)  -- UNIQUE(kind, period); data = JSON snapshot
+day_plans       (day PK, data, generated_at)  -- Claude's suggested tasks for a day (JSON)
 ```
 
 Key constraints:
@@ -124,6 +126,7 @@ todo query <words> [--project NAME] [--status pending|done|all] [--type T] [--pr
 todo report generate [--month YYYY-MM] [--all] [--force]   # default: last month
 todo report list
 todo report show [YYYY-MM]
+todo plan generate [--date YYYY-MM-DD] [--force]   # ask the claude CLI what to finish today
 todo history [day|week|month|year] [--date D] [--ago N] [--project NAME] [--list|--summary]
 
 todo remind <id> "YYYY-MM-DD HH:MM" [--recur]

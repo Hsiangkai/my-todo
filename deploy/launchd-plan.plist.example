@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- macOS: ask Claude for the day's plan every morning at 07:00 (runs on wake if the Mac was asleep).
+     Copy to ~/Library/LaunchAgents/com.example.my-todo-plan.plist, replace /path/to/my-todo, then
+       launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.example.my-todo-plan.plist -->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.example.my-todo-plan</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/path/to/my-todo/.venv/bin/todo</string>
+        <string>plan</string>
+        <string>generate</string>
+    </array>
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Hour</key>
+        <integer>7</integer>
+        <key>Minute</key>
+        <integer>0</integer>
+    </dict>
+    <!-- launchd jobs get a minimal PATH; include the directory holding `claude`
+         (or set TODO_PLAN_CLAUDE in config.env). -->
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+    </dict>
+    <key>StandardOutPath</key>
+    <string>/tmp/my-todo-plan.log</string>
+    <key>StandardErrorPath</key>
+    <string>/tmp/my-todo-plan.log</string>
+</dict>
+</plist>

@@ -46,6 +46,7 @@ Personal settings never go in the repository. Put them in
 | `TODO_TIMELOG_URL`, `TODO_TIMELOG_TOKEN_FILE` | optional external time tracker |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | `todo focus-send` |
 | `TODO_GCAL_CREDENTIALS_DIR` | Google OAuth files (default `~/.config/my-todo/credentials`) |
+| `TODO_PLAN_CLAUDE`, `TODO_PLAN_MODEL` | `claude` executable and optional model for `todo plan generate` |
 
 Your tasks, history and reports live only in the database.
 
@@ -191,6 +192,28 @@ On the web, **Reports** (`/todo/reports`) lists the archive with a per-day spark
 for each month. Each report page has charts and a **Download .md** button. There is
 also a "This month so far" preview and a form to generate any missing month. The
 API serves them at `GET /todo/api/reports` and `/todo/api/reports/<YYYY-MM>`.
+
+### Daily plan (Claude)
+
+```
+todo plan generate                   # ask Claude which tasks to finish today
+todo plan generate --date 2026-12-18 # plan another day
+todo plan generate --force           # ask again, replacing the stored plan
+```
+
+Sends a compact JSON snapshot of your pending tasks (titles, projects, priorities,
+due dates, recurrence windows, focus, type, minutes, sub-task counts, notes cut to
+120 characters) and the last two weeks of completions to the local
+[Claude Code](https://claude.com/claude-code) CLI (`claude -p`, all tools disabled, run
+from an empty temporary directory), so it uses the account `claude` is signed in
+with. Claude returns 3 to 8 tasks in the order to do them, each with a short reason,
+plus a one-line summary of the day. Only ids of pending tasks are kept. The result is
+stored in the `day_plans` table. It is a suggestion only: no task is changed.
+
+The web UI shows it as a **Today's plan** card above Focus on the task list
+(unfiltered pending view), with done items ticked, and on the Calendar page for any
+day that has a plan. Schedule `todo plan generate` every morning to have it ready
+when you start; see [`deploy/launchd-plan.plist.example`](deploy/launchd-plan.plist.example).
 
 ### Statistics
 
@@ -624,6 +647,8 @@ todo/
   recurrence.py     # Pattern parsing and period math
   time_tracking.py  # start/stop/log
   stats.py          # aggregate statistics and streak calculation
+  agenda.py         # pending tasks scheduled per day (web calendar)
+  plan.py           # daily plan: ask the claude CLI what to do today
   formatting.py     # ANSI-colored table/tree output (stdlib only)
   tui.py            # Textual TUI
   dashboard.py      # Data-fetch helpers for the unified dashboard
