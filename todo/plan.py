@@ -142,7 +142,12 @@ def run_claude(prompt: str) -> str:
         except subprocess.TimeoutExpired:
             raise PlanError(f"claude did not answer within {TIMEOUT_S}s")
     if res.returncode != 0:
-        raise PlanError(f"claude exited {res.returncode}: {(res.stderr or res.stdout).strip()[:500]}")
+        detail = (res.stderr or res.stdout).strip()
+        try:  # --output-format json puts the error message in "result"
+            detail = str(json.loads(res.stdout).get("result") or detail)
+        except (ValueError, AttributeError):
+            pass
+        raise PlanError(f"claude exited {res.returncode}: {detail[:500]}")
     return res.stdout
 
 

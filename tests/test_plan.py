@@ -190,3 +190,14 @@ def test_resolve_marks_done_and_follows_recurrence(conn):
     assert [(x["title"], x["done"]) for x in rows] == [
         ("One-shot", True), ("Stretch", True), ("Deleted later", False)]
     assert rows[0]["task"] is not None and rows[2]["task"] is None
+
+
+def test_run_claude_error_shows_result_from_json(monkeypatch):
+    class Failed:
+        returncode, stderr = 1, ""
+        stdout = json.dumps({"is_error": True, "usage": {"x": 1} , "result": "Not logged in"})
+
+    monkeypatch.setattr(planmod.subprocess, "run", lambda *a, **k: Failed())
+    with pytest.raises(planmod.PlanError) as e:
+        planmod.run_claude("x")
+    assert str(e.value) == "claude exited 1: Not logged in"
